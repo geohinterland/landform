@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喀斯特地形 3D 互動教材</title>
+<meta name="claude:search" content="高中地理石灰岩（喀斯特）地形的 3D 互動教學模型，教師可在剖面方塊、地表地形、溶洞內部、演化時間軸與人地互動場景間切換。可操作 CO₂ 與水流滑桿看溶蝕與沉積、拖曳時間看高原演變為峰林、孤峰，並疊加等高線。畫面為可旋轉縮放的立體地形，有植被、河流與洞穴燈光。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 沉穩的教室教具，像一本精裝地理圖鑑攤在講桌上。
+IDEA: 地質剖面方塊＋野外調查手冊：卡片如石灰岩紙頁，墨綠為溶蝕水、赭黃為沉積。
+PICTURE: 全螢幕即時 3D 地形，介面浮在畫面四角，不擋主體。
+COLOUR and TYPE: 石灰白紙卡、墨色字、玉綠主色、鏽紅（溶蝕）與赭黃（沉積）；思源宋體標題、思源黑體內文。
+LAYOUT: 左側章節、右上工具列、右側資料面板、左下說明卡、下方步驟與滑桿；窄螢幕改為上下堆疊。
+*/
+:root{color-scheme:light;--paper:rgba(250,249,244,.93);--ink:#1c2824;--mute:#5b6964;--jade:#1f6f58;--jade2:#e2efe8;--rust:#c2462e;--ochre:#c08326;--line:rgba(28,40,36,.12);--sh:0 10px 30px rgba(20,30,26,.18);--r:16px}
+:root[data-theme=dark]{--paper:rgba(24,32,29,.92);--ink:#eef2ee;--mute:#a9b7b1;--jade:#5cc39f;--jade2:rgba(92,195,159,.16);--line:rgba(238,242,238,.14);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:rgba(24,32,29,.92);--ink:#eef2ee;--mute:#a9b7b1;--jade:#5cc39f;--jade2:rgba(92,195,159,.16);--line:rgba(238,242,238,.14);color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfdde4;color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.card{background:var(--paper);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.brand{position:fixed;left:20px;top:14px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
+.brand h1{margin:0;font:700 26px/1.1 "Noto Serif TC",serif;letter-spacing:.06em}
+.brand p{margin:3px 0 0;font-size:12.5px;opacity:.95;letter-spacing:.08em}
+#chap{position:fixed;left:20px;top:84px;width:190px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.ch{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:8px 10px;border-radius:11px;transition:background .2s}
+.ch b{font:600 12px/1.9 "Noto Sans TC";color:var(--mute);font-variant-numeric:tabular-nums}
+.ch span{font-weight:500;line-height:1.35}
+.ch small{display:none;font-size:11.5px;color:var(--mute);font-weight:400}
+.ch:hover{background:var(--jade2)}
+.ch.on{background:var(--jade);color:#fff}.ch.on b,.ch.on small{color:rgba(255,255,255,.85)}.ch.on small{display:block}
+#tools{position:fixed;right:20px;top:14px;display:flex;gap:2px;padding:5px;border-radius:999px;flex-wrap:wrap;justify-content:flex-end}
+#tools button{flex:none;padding:6px 12px;border-radius:999px;font-size:13.5px;min-height:34px;transition:background .2s,color .2s}
+#tools button:hover{background:var(--jade2)}
+#tools button.on{background:var(--jade);color:#fff}
+#tools button:disabled{opacity:.35;cursor:not-allowed;background:none;color:inherit}
+#panel{position:fixed;right:20px;top:72px;width:330px;max-height:calc(100vh - 190px);overflow:auto;padding:16px 18px}
+#panel:empty{display:none}
+#panel h3{margin:0 0 8px;font:700 17px/1.35 "Noto Serif TC",serif}
+.sm{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.eq{font:600 14px/1.4 "Noto Sans TC";text-align:center;padding:9px 6px;border-radius:10px;background:var(--jade2);margin:6px 0 10px;white-space:nowrap;overflow-x:auto}
+.dir{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.dir span{padding:7px;border-radius:10px;text-align:center;font-weight:600;font-size:13px}
+.dir small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.b1{background:#d8d4ca;color:#2c2a25}.b2{background:#d6ecf7;color:#1d4b66}
+.dt{font-size:13px!important;color:var(--mute)}.dt.r{color:var(--rust)}.dt.o{color:var(--ochre)}
+.rg{display:block;margin:8px 0}.rg span{font-size:13px;font-weight:500}
+.rg em{display:flex;justify-content:space-between;font-style:normal;font-size:11px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--jade);height:26px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.kv span{color:var(--mute)}.kv b{color:var(--jade);text-align:right}
+.lg{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px;color:var(--mute);margin-top:8px}
+.lg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.mx{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;margin-top:6px}
+.hd{text-align:center;color:#fff;border-radius:8px;padding:4px;font-size:12.5px;font-weight:600}.hd.r{background:var(--rust)}.hd.o{background:var(--ochre)}
+.sd{background:var(--jade);color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;text-align:center;line-height:1.2;padding:2px}
+.cell{text-align:left;padding:9px;border-radius:10px;border:1px solid var(--line);font-size:12px;color:var(--mute);background:rgba(255,255,255,.35);transition:transform .15s,border-color .15s;min-height:84px}
+.cell b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+.cell:hover{border-color:var(--jade);transform:translateY(-1px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tile{text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:13.5px}
+.tile b{color:var(--mute);font-size:11px;margin-right:6px}.tile small{display:block;color:var(--mute);font-weight:400;font-size:11.5px}
+.tile:hover{border-color:var(--jade)}
+.tb{width:100%;border-collapse:collapse;font-size:12.5px}.tb th,.tb td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.tb th{color:var(--mute);font-weight:500}
+.lfb b{display:block;font-size:13px;color:var(--jade);margin-top:8px}.lfb p{margin:2px 0 0;font-size:13.5px}
+.mini{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.mini button{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line)}.mini button.on{background:var(--jade);color:#fff;border-color:transparent}
+.cond{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.cond b{font-size:13.5px}.cond small{display:block;font-size:11.5px;color:var(--mute)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--jade),#7cc29a);border-radius:9px;transition:width .3s}
+.svg{width:100%;height:auto;display:block;border-radius:10px;margin:4px 0}
+.svg .t{font:500 11px "Noto Sans TC",sans-serif;fill:#2c2a25}.svg .t.w{fill:#f5eedf}.svg .t.s{font-size:9.5px}
+.stages{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.stages button{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line)}.stages button.on{background:var(--ochre);color:#fff;border-color:transparent}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--mute);margin:10px 0}.chain span{background:var(--jade2);color:var(--ink);padding:3px 8px;border-radius:8px}
+.btn{display:block;width:100%;margin-top:10px;padding:10px;border-radius:12px;background:var(--jade);color:#fff;font-weight:600;min-height:44px}
+.qh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.opts{display:grid;gap:6px}.opt{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);min-height:44px;transition:background .2s}
+.opt:hover{border-color:var(--jade)}.opt.ok{background:#d9f0e2;border-color:#3d9a6a;color:#123}.opt.no{background:#f7dcd5;border-color:var(--rust);color:#311}.opt.dim{opacity:.55}
+.score{font:700 54px/1 "Noto Serif TC",serif;color:var(--jade);text-align:center;margin:12px 0}.score small{font-size:18px;color:var(--mute)}
+#card{position:fixed;left:20px;bottom:20px;width:350px;padding:16px 18px;max-height:calc(100vh - 470px);min-height:120px;overflow:auto}
+.kick{font-size:12.5px;color:var(--mute)}.kick b{color:var(--jade);margin-right:4px}
+#card h2{margin:2px 0 6px;font:700 23px/1.25 "Noto Serif TC",serif}
+#card p{margin:0;font-size:14.5px}
+.more{margin-top:10px;font-size:12.5px;padding:5px 11px;border-radius:999px;background:var(--jade2);color:var(--jade);font-weight:600}
+.pts{margin:8px 0 0;padding-left:18px;font-size:13.5px}.pts li{margin:3px 0}
+#dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(640px,calc(100vw - 800px))}
+#slider[hidden]{display:none!important}
+#slider{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;width:100%}
+#slider label{font-size:13px;white-space:nowrap;color:var(--mute)}
+#slider output{font-size:13px;font-weight:600;color:var(--ochre);white-space:nowrap;min-width:5.5em;text-align:right}
+#slider input{accent-color:var(--ochre)}
+.play{width:36px;height:36px;border-radius:50%;background:var(--ochre)!important;color:#fff;flex:none;font-size:13px}
+#steps{display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;max-width:100%}
+.pills{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;white-space:nowrap;padding:7px 13px;border-radius:999px;font-size:13.5px;scroll-snap-align:center;min-height:36px}
+.pill b{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--line);font-size:11px;margin-right:6px}
+.pill.on{background:var(--jade);color:#fff}.pill.on b{background:rgba(255,255,255,.25)}
+.pill:hover:not(.on){background:var(--jade2)}
+.arr{width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;flex:none}.arr:hover{background:var(--jade2)}
+#hint{position:fixed;right:20px;bottom:18px;font-size:11.5px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);text-align:right;pointer-events:none;line-height:1.5}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;will-change:transform}
+.lab span{background:rgba(255,255,255,.95);color:#1c2824;font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.22);white-space:nowrap;border:1px solid rgba(31,111,88,.25)}
+.lab span em{display:block;font-style:normal;font-size:10.5px;font-weight:500;opacity:.72;text-align:center;letter-spacing:.02em;line-height:1.2}
+.lfb .en{font-size:.82em}
+.en{font-style:normal;font-weight:500;font-size:.62em;opacity:.7;letter-spacing:.02em;margin-left:4px;white-space:nowrap}
+.lab i{width:1.5px;height:26px;background:rgba(255,255,255,.95);box-shadow:0 0 3px rgba(0,0,0,.4)}
+.lab i::after{content:"";position:absolute;bottom:-3px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--jade)}
+.lab:hover span{background:var(--jade);color:#fff}
+#pop{position:fixed;width:260px;padding:12px 14px;transform:translateY(-100%);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#pop.on{opacity:1;pointer-events:auto}#pop b{font:700 15px "Noto Serif TC",serif}#pop p{margin:4px 0 0;font-size:13.5px}
+#toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-10px);padding:8px 16px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;font-size:13.5px;z-index:30}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:rgba(200,214,220,.55);backdrop-filter:blur(3px);z-index:40}
+#loading[hidden]{display:none}
+#loading .card{padding:18px 26px;text-align:center}
+#loading .sp{width:34px;height:34px;margin:0 auto 10px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--jade);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#loading .sp{animation:none}}
+
+.rb{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12px;margin:0 0 6px}.rb i{height:7px;border-radius:9px;background:var(--line);overflow:hidden}.rb b{display:block;height:100%;border-radius:9px;transition:width .3s}.rb em{font-style:normal;color:var(--mute);font-size:11px}
+#card .chain{margin:10px 0 0}#card .chain b{color:var(--mute);font-weight:400}
+.mxbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-bottom:6px;padding:4px 4px 4px 10px;border-radius:999px;border:1px solid var(--line)}.mxbar button{flex:none;padding:3px 10px;border-radius:999px;background:var(--jade2);color:var(--jade);font-weight:600}
+.cell.sel{border:2px solid var(--rust);background:rgba(194,70,46,.07)}
+.qnav{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:6px}.qnav .btn{margin:0}
+.btn2{display:block;width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);font-weight:600;min-height:44px}
+.btn:disabled,.btn2:disabled{opacity:.4;cursor:not-allowed}
+#modal{position:fixed;inset:0;z-index:35;background:rgba(15,25,22,.35);display:grid;place-items:center;padding:16px}#modal[hidden]{display:none}
+.mbox{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 20px 20px}.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--mute)}.mh button{width:36px;height:36px;border-radius:50%;font-size:22px}.mh button:hover{background:var(--jade2)}
+.mbox h3{margin:8px 0;font:700 18px/1.4 "Noto Serif TC",serif}
+#intro{position:fixed;inset:0;z-index:45;cursor:pointer}#intro[hidden]{display:none}
+body.intro #chap,body.intro #tools,body.intro #panel,body.intro #card,body.intro #dock,body.intro #hint,body.intro #labels,body.intro .brand{display:none}
+#itxt{position:absolute;left:0;right:0;top:18%;text-align:center;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55);opacity:0;transform:translateY(10px);transition:opacity .9s,transform .9s;pointer-events:none}
+#itxt.on{opacity:1;transform:none}
+.ik{display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px;letter-spacing:.3em}.ik i{width:60px;height:1px;background:rgba(255,255,255,.8)}
+#it{font:700 clamp(38px,6vw,68px)/1.2 "Noto Serif TC",serif;letter-spacing:.18em;margin-top:8px}
+#iskip{position:absolute;right:22px;bottom:18px;color:#fff;font-size:12.5px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#ifin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(240,240,232,.35);cursor:default}#ifin[hidden]{display:none}
+.fin{width:min(480px,92vw);padding:28px 30px;text-align:center}.fin h2{margin:6px 0 4px;font:700 46px/1.15 "Noto Serif TC",serif;letter-spacing:.12em}.fk{margin:0;color:var(--rust);font-size:14px;letter-spacing:.08em}.fs{margin:0 0 14px;color:var(--mute)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}.fchips span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--jade2);color:var(--jade)}
+.fin .btn2{margin-top:8px}
+#tools .mob{display:none}
+@media (max-width:1180px){#dock{width:min(560px,calc(100vw - 440px));left:auto;right:20px;transform:none;bottom:20px}#hint{display:none}#panel{max-height:calc(100vh - 220px)}}
+@media (max-width:820px){
+ .brand{left:12px;top:8px}.brand h1{font-size:19px}.brand p{display:none}
+ #tools{left:12px;right:12px;top:auto;bottom:calc(100% - 92px);justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;border-radius:14px}
+ #tools{top:44px;bottom:auto}
+ #chap{left:0;right:0;top:auto;bottom:0;width:auto;flex-direction:row;overflow-x:auto;border-radius:16px 16px 0 0;padding:6px}
+ .ch{flex:none;padding:6px 10px}.ch.on small{display:none}
+ #dock{left:8px;right:8px;width:auto;bottom:62px;transform:none}
+ #card{left:8px;right:8px;width:auto;bottom:auto;top:96px;max-height:30vh;min-height:0;padding:12px 14px}
+ #card h2{font-size:19px}#card p{font-size:13.5px}
+ #panel{left:8px;right:8px;width:auto;top:auto;bottom:150px;max-height:32vh;display:none}
+ body.pn #panel{display:block}
+  #tools .mob{display:inline-block}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="石灰岩地形 3D 模型，可拖曳旋轉"></canvas>
+<div id="labels"></div>
+<header class="brand"><h1>喀斯特地形</h1><p>石灰岩・水・時間｜3D 互動教材</p></header>
+<nav id="chap" class="card" aria-label="章節"></nav>
+<div id="tools" class="card" role="toolbar">
+ <button data-t="labels" title="顯示或隱藏地形標註">標註</button>
+ <button data-t="contour" title="疊加等高線與分層設色">等高線</button>
+ <button data-t="water" title="顯示或隱藏水體與水流粒子">水系</button>
+ <button data-t="cut" title="打開或蓋上剖面前方的岩塊">剖面</button>
+ <button data-t="cam" title="切換預設視角">視角</button>
+ <button data-t="fs" title="全螢幕">全螢幕</button>
+ <button data-t="hq" title="切換畫質">高畫質</button>
+ <button data-t="panel" class="mob" title="顯示資料面板">資料</button>
+</div>
+<aside id="panel" class="card"></aside>
+<section id="card" class="card" aria-live="polite"><div class="kick">載入中</div><h2>喀斯特地形</h2><p>正在準備 3D 模型…</p></section>
+<div id="dock"><div id="slider" class="card" hidden></div><div id="steps" class="card"></div></div>
+<div id="hint">左鍵拖曳旋轉・滾輪縮放・右鍵平移<br>示意模型：高度有誇大，水流與燈光為示意</div>
+<div id="pop" class="card"></div>
+<div id="modal" hidden><div class="card mbox" role="dialog" aria-label="隨堂自測"><div class="mh"><b>隨堂自測</b><button id="mclose" aria-label="關閉">×</button></div><div id="mbody"></div></div></div>
+<div id="toast" class="card"></div>
+<div id="loading"><div class="card"><div class="sp"></div><div id="lt">正在生成 3D 地形…</div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ================= 基本工具 ================= */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash2(x, y) { let h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }
+function noise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, o = 4) { let s = 0, a = .5, f = 1, n = 0; for (let i = 0; i < o; i++) { s += a * noise(x * f + i * 17.3, y * f - i * 9.1); n += a; f *= 2.03; a *= .5; } return s / n; }
+function noiseP(x, y, P, Q = P) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const m = k => ((k % P) + P) % P, q = k => ((k % Q) + Q) % Q;
+  const a = hash2(m(xi), q(yi)), b = hash2(m(xi + 1), q(yi)), c = hash2(m(xi), q(yi + 1)), d = hash2(m(xi + 1), q(yi + 1));
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const col = h => new THREE.Color(h);
+const C = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+const mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ================= 渲染器 ================= */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+let QUALITY = (matchMedia('(max-width: 820px)').matches || (navigator.hardwareConcurrency || 4) <= 4) ? 1 : 2;
+renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY === 2 ? 1.75 : 1.25));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const camera = new THREE.PerspectiveCamera(42, 1, 0.3, 5000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.screenSpacePanning = true;
+
+/* ================= 程序貼圖 ================= */
+function makeDetailTex() {
+  const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(N, N), d = img.data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = x / N, v = y / N;
+    let r = noiseP(u * 8, v * 8, 8) * .45 + noiseP(u * 16, v * 16, 16) * .25 + noiseP(u * 48, v * 48, 48) * .2 + noiseP(u * 128, v * 128, 128) * .1;
+    const ck = Math.abs(noiseP(u * 6 + 3, v * 6, 6) - .5); r *= .7 + .3 * sstep(.0, .06, ck);
+    const g = noiseP(u * 64, v * 64, 64) * .35 + noiseP(u * 128, v * 128, 128) * .35 + noiseP(u * 256, v * 256, 256) * .3;
+    const b = noiseP(u * 48, v * 4, 48, 4) * .6 + noiseP(u * 96, v * 16, 96, 16) * .4;
+    const i = (y * N + x) * 4; d[i] = r * 255; d[i + 1] = g * 255; d[i + 2] = b * 255; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+function stripeTex(c1, c2, alpha) {
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256; const x = cv.getContext('2d');
+  x.fillStyle = c1; x.fillRect(0, 0, 64, 256);
+  for (let i = 0; i < 70; i++) { x.globalAlpha = .15 + Math.random() * .5; x.fillStyle = c2; x.fillRect(Math.random() * 64, Math.random() * 256, 1 + Math.random() * 3, 20 + Math.random() * 70); }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+const G = { uContour: { value: 0 }, uTime: { value: 0 }, uDetail: { value: null } };
+const terrainMats = [];
+
+/* 地形材質：坡度混合岩石/草地、三平面貼圖、層理、凹凸、等高線與分層設色 */
+function terrainMat(o = {}) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: o.rough ?? .93, metalness: 0, side: o.side ?? THREE.FrontSide, envMapIntensity: o.env ?? .55 });
+  const U = {
+    uRock: { value: col(o.rock ?? 0xb3aea2) }, uRock2: { value: col(o.rock2 ?? 0x7f7a70) },
+    uStrata: { value: o.strata ?? 1 }, uStrataF: { value: o.strataF ?? .55 },
+    uSlope: { value: new THREE.Vector2(o.sa ?? .40, o.sb ?? .62) },
+    uTexS: { value: o.texS ?? .07 }, uBump: { value: o.bump ?? 1.6 },
+    uHyp: { value: new THREE.Vector2(o.hmin ?? 0, o.hmax ?? 80) }, uCStep: { value: o.cstep ?? 4 },
+    uTint: { value: o.tint ?? 0 }, uBare: { value: 0 }, uBareR: { value: new THREE.Vector3(0, 0, -1) },
+    uHoles: { value: [V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, -1)] },
+  };
+  m.userData.U = U;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U, { uContour: G.uContour, uDetail: G.uDetail });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+attribute float aMode; attribute float aField; varying float vMode; varying float vField; varying vec3 vWP; varying vec3 vWN;`).replace('#include <fog_vertex>', `#include <fog_vertex>
+vec4 tw = vec4(transformed,1.0); vec3 tn = objectNormal;
+#ifdef USE_INSTANCING
+ tw = instanceMatrix*tw; tn = mat3(instanceMatrix)*tn;
+#endif
+vWP = (modelMatrix*tw).xyz; vWN = normalize(mat3(modelMatrix)*tn); vMode = aMode; vField = aField;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform vec3 uRock, uRock2; uniform float uStrata, uStrataF, uTexS, uBump, uCStep, uContour, uBare, uTint;
+uniform vec2 uSlope, uHyp; uniform vec3 uBareR; uniform vec3 uHoles[4]; uniform sampler2D uDetail;
+varying float vMode; varying float vField; varying vec3 vWP; varying vec3 vWN;
+vec3 kPerturb(vec3 p, vec3 n, vec2 dh){ vec3 sx=normalize(dFdx(p)), sy=normalize(dFdy(p)); vec3 r1=cross(sy,n), r2=cross(n,sx); float det=dot(sx,r1); vec3 g=sign(det)*(dh.x*r1+dh.y*r2); return normalize(abs(det)*n-g); }
+vec4 tri(vec3 p, vec3 bw, float s, float o){ return texture2D(uDetail,p.zy*s+o)*bw.x+texture2D(uDetail,p.xz*s+o)*bw.y+texture2D(uDetail,p.xy*s+o)*bw.z; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+for(int i=0;i<4;i++){ if(uHoles[i].z>0. && distance(vWP.xz,uHoles[i].xy)<uHoles[i].z) discard; }
+vec3 bw = pow(abs(vWN), vec3(4.)); bw /= (bw.x+bw.y+bw.z+1e-5);
+vec4 d1 = tri(vWP,bw,uTexS,0.); vec4 d2 = tri(vWP,bw,uTexS*.21,.37);
+float slope = 1.-clamp(abs(vWN.y),0.,1.);
+float rm = vMode<.5 ? smoothstep(uSlope.x,uSlope.y,slope+(d2.r-.5)*.3) : (vMode<1.5 ? 1. : 0.);
+if(uBareR.z>0.){ float bm = 1.-smoothstep(uBareR.z*.6,uBareR.z,distance(vWP.xz,uBareR.xy)); float th = d2.g*.55+d1.r*.45; rm = max(rm, bm*smoothstep(1.02-uBare,1.1-uBare,th)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.47,.30), bm*smoothstep(.15,.8,uBare)*.75); }
+float strat = uStrata*(.5+.5*sin(vWP.y*uStrataF+d2.b*4.));
+float bed = uStrata*smoothstep(.9,.985,fract(vWP.y*uStrataF*.31+d2.r*.5));
+vec3 rc = mix(uRock,uRock2,strat*.5+(1.-d1.r)*.5);
+rc *= .72+.56*d1.r; rc *= 1.-bed*.38; rc *= .74+.5*d1.b; rc *= mix(vec3(1.), diffuseColor.rgb, uTint);
+vec3 gc = diffuseColor.rgb*(.8+.36*d1.g)*(.9+.2*d2.g);
+if(vField>.01){
+ vec2 q = vec2(vWP.x*.94+vWP.z*.34, -vWP.x*.34+vWP.z*.94); vec2 cs = vec2(15.,10.); vec2 cell = floor(q/cs), f = fract(q/cs);
+ float fh = fract(sin(dot(cell, vec2(12.9898,78.233)))*43758.5453);
+ vec3 fc = fh<.22 ? vec3(.88,.76,.38) : fh<.42 ? vec3(.6,.8,.3) : fh<.54 ? vec3(.8,.7,.82) : fh<.76 ? vec3(.44,.7,.26) : vec3(.92,.86,.52);
+ fc *= .9+.1*sin(dot(q, fh<.5 ? vec2(2.6,0.) : vec2(0.,2.6)));
+ vec2 e = min(f,1.-f)*cs; float ed = min(e.x,e.y);
+ fc = mix(vec3(.26,.5,.16), fc, smoothstep(.25,.8,ed));
+ gc = mix(gc, pow(fc, vec3(2.2))*(.9+.2*d1.g), vField);
+}
+vec3 alb = mix(gc,rc,rm);
+float gH = mix(d1.g*.7+d2.g*.3, d1.r*.8+d2.r*.5+d1.b*.9, rm);
+if(uContour>.5){
+ float t = clamp((vWP.y-uHyp.x)/(uHyp.y-uHyp.x),0.,1.);
+ vec3 hy = t<.3? mix(vec3(.58,.74,.48),vec3(.86,.86,.58),t/.3) : t<.65 ? mix(vec3(.86,.86,.58),vec3(.88,.71,.48),(t-.3)/.35) : mix(vec3(.88,.71,.48),vec3(.74,.55,.42),(t-.65)/.35);
+ alb = mix(alb, hy*(.9+.12*d1.r), .85);
+ float c = vWP.y/uCStep; float ln = 1.-smoothstep(0.,1.1,abs(fract(c-.5)-.5)/max(fwidth(c),1e-4));
+ float c5 = vWP.y/(uCStep*5.); float ln5 = 1.-smoothstep(0.,1.5,abs(fract(c5-.5)-.5)/max(fwidth(c5),1e-4));
+ alb = mix(alb, vec3(.38,.22,.12), max(ln*.65, ln5*.95));
+}
+diffuseColor.rgb = alb;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+normal = kPerturb(-vViewPosition, normal, vec2(dFdx(gH),dFdy(gH))*uBump);`);
+  };
+  terrainMats.push(m);
+  return m;
+}
+
+/* 水面材質（波紋法線） */
+const waterMats = [];
+function waterMat(color = 0x3d93a3, o = {}) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: .08, metalness: .1, transparent: true, opacity: o.op ?? .88, envMapIntensity: 1.2, depthWrite: o.dw ?? true });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uTime = G.uTime;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uTime; varying vec3 vWP;
+vec3 kP(vec3 p, vec3 n, vec2 dh){ vec3 sx=normalize(dFdx(p)), sy=normalize(dFdy(p)); vec3 r1=cross(sy,n), r2=cross(n,sx); float det=dot(sx,r1); vec3 g=sign(det)*(dh.x*r1+dh.y*r2); return normalize(abs(det)*n-g); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+float wh = sin(vWP.x*.9+uTime*1.7)*.5+sin(vWP.z*1.3-uTime*1.3+vWP.x*.4)*.5+sin((vWP.x+vWP.z)*2.7+uTime*2.3)*.25;
+normal = kP(-vViewPosition, normal, vec2(dFdx(wh),dFdy(wh))*.35);`);
+  };
+  waterMats.push(m);
+  return m;
+}
+
+/* 天空 */
+function makeSky(scene, top, hor, bot, fogNear, fogFar) {
+  const g = new THREE.SphereGeometry(2400, 32, 16);
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { t: { value: col(top) }, h: { value: col(hor) }, b: { value: col(bot) } },
+    vertexShader: 'varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform vec3 t,h,b; varying vec3 vP;
+float hs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
+float fb(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*vn(p); p*=2.03; a*=.5; } return s; }
+void main(){ float y=vP.y; vec3 c = y>0. ? mix(h,t,pow(clamp(y,0.,1.),.55)) : mix(h,b,clamp(-y*4.,0.,1.));
+ if(y>0.){ vec2 uv = vP.xz/(y+.12)*1.4; float n = fb(uv+vec2(3.,1.)); float cl = smoothstep(.52,.78,n)*smoothstep(0.,.18,y); float sh = smoothstep(.5,.95,fb(uv*1.1+vec2(3.4,1.6))); c = mix(c, mix(vec3(1.), vec3(.78,.83,.9), sh*.6), cl*.92); }
+ gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`
+  });
+  const s = new THREE.Mesh(g, m); s.renderOrder = -10; s.frustumCulled = false; scene.add(s);
+  scene.fog = new THREE.Fog(hor, fogNear, fogFar);
+  return s;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+function envFromSky(top, hor, bot) {
+  const sc = new THREE.Scene(); makeSky(sc, top, hor, bot, 1e5, 1e6); sc.fog = null;
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(120, 16, 8), new THREE.MeshBasicMaterial({ color: 0xfff6e0 }));
+  sun.position.set(900, 1300, 700); sc.add(sun);
+  return pmrem.fromScene(sc, 0.02).texture;
+}
+
+function addLights(scene, o = {}) {
+  const hemi = new THREE.HemisphereLight(o.sky ?? 0xd9ecff, o.ground ?? 0x56603f, o.hi ?? .55); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(o.sun ?? 0xfff0d8, o.si ?? 2.9);
+  const p = o.pos ?? [160, 240, 140]; sun.position.set(...p);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  const s = o.ext ?? 300; Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 10, far: 1400 });
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
+  scene.add(sun); scene.add(sun.target);
+  return { hemi, sun };
+}
+
+/* 高度場地形網格 */
+function buildTerrain({ w, d, nx, nz, cx = 0, cz = 0, h, color, mode, field, mat }) {
+  const g = new THREE.PlaneGeometry(w, d, nx, nz); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, n = p.count;
+  for (let i = 0; i < n; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, h(x, z), z); }
+  g.computeVertexNormals();
+  const nr = g.attributes.normal, cA = new Float32Array(n * 3), mA = new Float32Array(n), fA = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const c = color(x, y, z, nr.getY(i)); cA[i * 3] = c[0]; cA[i * 3 + 1] = c[1]; cA[i * 3 + 2] = c[2];
+    mA[i] = mode ? mode(x, y, z) : 0; fA[i] = field ? field(x, y, z) : 0;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(cA, 3));
+  g.setAttribute('aMode', new THREE.BufferAttribute(mA, 1)); g.setAttribute('aField', new THREE.BufferAttribute(fA, 1));
+  const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.castShadow = true;
+  return mesh;
+}
+function setColorAll(g, c) { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2]; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
+function setModeAll(g, v) { const n = g.attributes.position.count; g.setAttribute('aMode', new THREE.BufferAttribute(new Float32Array(n).fill(v), 1)); return g; }
+
+/* ================= 植被（instanced） ================= */
+function prep(g, c, ao = true) {
+  g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv');
+  const p = g.attributes.position, n = p.count, a = new Float32Array(n * 3);
+  let ymin = Infinity, ymax = -Infinity; for (let i = 0; i < n; i++) { ymin = Math.min(ymin, p.getY(i)); ymax = Math.max(ymax, p.getY(i)); }
+  for (let i = 0; i < n; i++) { const k = ao ? .55 + .45 * (p.getY(i) - ymin) / (ymax - ymin + 1e-6) : 1; a[i * 3] = c[0] * k; a[i * 3 + 1] = c[1] * k; a[i * 3 + 2] = c[2] * k; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+}
+function blob(r, det, seed, sq = 1) {
+  let g = new THREE.IcosahedronGeometry(r, det); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r; const k = 1 + (noise(x * 2.6 + seed, z * 2.6 + y * 1.9) - .5) * .5 + (noise(x * 7 + seed, y * 7 - z * 3) - .5) * .18; p.setXYZ(i, x * r * k, y * r * k * sq, z * r * k); }
+  g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.count * 2), 2)); return g;
+}
+/* 風格化葉片貼圖（灰階，由頂點／實例顏色上色） */
+function leafTex(kind) {
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), r = mulberry32(kind === 'fir' ? 9 : 4);
+  if (kind === 'fir') {
+    // 杉樹枝：中央枝條＋兩側斜生針葉
+    x.translate(0, N / 2);
+    for (let i = 0; i < 70; i++) { const t = i / 70, px = 8 + t * (N - 20), len = 52 * (1 - t * .7) + 8, s = i % 2 ? 1 : -1, g = 150 + r() * 105 | 0;
+      x.strokeStyle = `rgb(${g},${g},${g})`; x.lineWidth = 5 * (1 - t * .5) + 1.5; x.beginPath(); x.moveTo(px, 0); x.quadraticCurveTo(px + len * .35, s * len * .5, px + len * .6, s * len); x.stroke(); }
+    x.strokeStyle = 'rgb(120,120,120)'; x.lineWidth = 6; x.beginPath(); x.moveTo(4, 0); x.lineTo(N - 10, 0); x.stroke();
+  } else {
+    // 闊葉叢：許多尖橢圓葉片，中心密、邊緣疏
+    for (let i = 0; i < 230; i++) { const a = r() * TAU, d = Math.pow(r(), .6) * 108, px = N / 2 + Math.cos(a) * d, py = N / 2 + Math.sin(a) * d * .9, g = 196 + r() * 59 | 0, L = 13 + r() * 10;
+      x.save(); x.translate(px, py); x.rotate(r() * TAU); x.fillStyle = `rgb(${g},${g},${g})`; x.beginPath(); x.moveTo(-L, 0); x.quadraticCurveTo(0, -L * .55, L, 0); x.quadraticCurveTo(0, L * .55, -L, 0); x.fill();
+      x.strokeStyle = `rgba(0,0,0,.12)`; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-L * .8, 0); x.lineTo(L * .8, 0); x.stroke(); x.restore(); }
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+/* 葉片卡：在樹冠球面上撒四邊形，法線由樹冠中心向外（柔和的風格化光影） */
+function cardCanopy(cx, cy, cz, r, n, seed, c, opt = {}) {
+  const rnd = mulberry32(seed), P = [], N = [], Cc = [], U = [], I = [];
+  for (let i = 0; i < n; i++) {
+    let dx = rnd() * 2 - 1, dy = rnd() * 1.6 - .5, dz = rnd() * 2 - 1; const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
+    const o = V(cx + dx * r * .66, cy + dy * r * .66 * (opt.sq ?? 1), cz + dz * r * .66), s = r * (opt.size ?? .9);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * TAU, rnd() * TAU, rnd() * TAU));
+    const ax = V(1, 0, 0).applyQuaternion(q).multiplyScalar(s), ay = V(0, 1, 0).applyQuaternion(q).multiplyScalar(s), b = P.length / 3;
+    [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].forEach(([u, v, tu, tv]) => {
+      const p = o.clone().addScaledVector(ax, u * .5).addScaledVector(ay, v * .5); P.push(p.x, p.y, p.z);
+      const nn = V(p.x - cx, (p.y - cy) * 1.2 + r * .25, p.z - cz).normalize(); N.push(nn.x, nn.y, nn.z);
+      const k = .68 + .36 * clamp((p.y - (cy - r)) / (2 * r), 0, 1), wy = clamp((p.y - cy) / r, 0, 1) * .16; Cc.push(c[0] * k * (1 + wy), c[1] * k * (1 + wy * .6), c[2] * k * (1 - wy)); U.push(tu, tv);
+    });
+    I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g.toNonIndexed();
+}
+function solidPart(g) { g = g.index ? g.toNonIndexed() : g; if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; }
+const TREE_GEOS = (() => {
+  const trunkC = C(0x5e4532), leafA = C(0x56a330), leafB = C(0x41922e), leafC = C(0x6fb236), dark = C(0x3a8030), firC = C(0x3c8a3a);
+  // 闊葉樹：樹幹＋暗色內核＋外層葉片卡
+  const tr = new THREE.CylinderGeometry(.08, .16, 1.5, 6); tr.translate(0, .75, 0);
+  const bl = [[0, 1.8, 0, .8], [.45, 1.5, .15, .58], [-.4, 1.55, -.2, .6], [.05, 1.45, .48, .52], [-.1, 2.2, .05, .52]];
+  const core = [prep(tr, trunkC, false)], cards = [];
+  bl.forEach((b, i) => { const g = blob(b[3] * .78, 0, i * 3.1); g.translate(b[0], b[1], b[2]); core.push(prep(g, dark)); cards.push(cardCanopy(b[0], b[1], b[2], b[3], 20, 11 + i, [leafA, leafB, leafC][i % 3])); });
+  const broad = mergeGeometries([mergeGeometries(core.map(solidPart)), mergeGeometries(cards)], true); broad.userData.mk = 'leaf'; broad.computeBoundingSphere();
+  // 針葉樹：層層下垂的枝條卡
+  const tr2 = new THREE.CylinderGeometry(.05, .12, 2.6, 5); tr2.translate(0, 1.3, 0);
+  const cc = [prep(tr2, trunkC, false)], fc = []; const rf = mulberry32(21);
+  const tiers = [[.85, .75], [.72, 1.15], [.58, 1.55], [.44, 1.92], [.3, 2.25], [.17, 2.52]];
+  tiers.forEach(([R, y], ti) => {
+    const cn = new THREE.ConeGeometry(R * .62, R * 1.05, 7, 1); cn.translate(0, y + R * .2, 0); cc.push(prep(cn, dark));
+    const nb = 7 + (ti < 3 ? 2 : 0), P = [], N = [], Cc = [], U = [];
+    for (let k = 0; k < nb; k++) { const a = k / nb * TAU + rf() * .5, ca = Math.cos(a), sa = Math.sin(a), w = R * .55, L = R * 1.15, droop = R * .55;
+      const inner = V(ca * .05, y + .18, sa * .05), outer = V(ca * L, y - droop, sa * L), side = V(-sa, 0, ca).multiplyScalar(w * .5);
+      const pts = [inner.clone().sub(side), outer.clone().sub(side), outer.clone().add(side), inner.clone().add(side)], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      [0, 1, 2, 0, 2, 3].forEach(j => { const p = pts[j]; P.push(p.x, p.y, p.z); const nn = V(p.x, (p.y - y) + R * .8, p.z).normalize(); N.push(nn.x, nn.y, nn.z);
+        const kk = .55 + .5 * (ti / tiers.length) + .15 * (j === 1 || j === 2 ? 1 : 0); Cc.push(firC[0] * kk, firC[1] * kk, firC[2] * kk); U.push(uv[j][1], uv[j][0]); }); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); fc.push(g);
+  });
+  const conifer = mergeGeometries([mergeGeometries(cc.map(solidPart)), mergeGeometries(fc)], true); conifer.userData.mk = 'fir'; conifer.computeBoundingSphere();
+  // 灌木
+  const sc0 = [], sc1 = [];
+  [[0, .34, 0, .48], [.32, .27, .12, .34], [-.3, .28, -.1, .36], [.05, .52, -.05, .32]].forEach((b, i) => { const g = blob(b[3] * .75, 0, 7 + i, .8); g.translate(b[0], b[1], b[2]); sc0.push(prep(g, dark)); sc1.push(cardCanopy(b[0], b[1], b[2], b[3], 8, 40 + i, [leafA, leafC, leafB, leafA][i], { sq: .8, size: 1.15 })); });
+  const shrub = mergeGeometries([mergeGeometries(sc0.map(solidPart)), mergeGeometries(sc1)], true); shrub.userData.mk = 'leaf'; shrub.computeBoundingSphere();
+  // 草葉：三段彎曲細葉，含根部暗色
+  const blade = new THREE.BufferGeometry(); const pos = [], cl = [], idx = [];
+  const segs = 4; for (let i = 0; i <= segs; i++) { const t = i / segs, w = .05 * (1 - t * .92), y = t, bend = t * t * .28; pos.push(-w, y, bend, w, y, bend); const k = .35 + .65 * t; cl.push(.34 * k, .62 * k, .16 * k, .34 * k, .62 * k, .16 * k); if (i < segs) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  blade.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); blade.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); blade.setIndex(idx); blade.computeVertexNormals();
+  const fp = [];
+  for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + (k % 2) * .3, len = .8 + (k % 3) * .15; const g = new THREE.BufferGeometry(), P = [], I = [], Cc = []; for (let i = 0; i <= 5; i++) { const t = i / 5, w = .16 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + .01, d = t * len, y = .55 * Math.sin(t * 2.2) * len; const cx = Math.cos(a), cz = Math.sin(a); P.push(cx * d - cz * w, y, cz * d + cx * w, cx * d + cz * w, y, cz * d - cx * w); const kk = .45 + .55 * t; Cc.push(.3 * kk, .62 * kk, .18 * kk, .3 * kk, .62 * kk, .18 * kk); if (i < 5) { const b = i * 2; I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setIndex(I); fp.push(g.toNonIndexed()); }
+  const fern = mergeGeometries(fp); fern.computeVertexNormals();
+  return { broad, conifer, shrub, blade, fern };
+})();
+const vegMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, envMapIntensity: .5 });
+vegMat.onBeforeCompile = sh => { sh.uniforms.uTime = G.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+float ph = instanceMatrix[3].x*.21+instanceMatrix[3].z*.17; transformed.x += sin(uTime*1.3+ph)*.035*max(position.y-1.,0.); transformed.z += cos(uTime*1.1+ph)*.03*max(position.y-1.,0.);
+#endif`); };
+function foliageMat(map) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, alphaTest: .42, alphaToCoverage: true, side: THREE.DoubleSide, roughness: .82, metalness: 0, envMapIntensity: .6 });
+  m.onBeforeCompile = sh => { sh.uniforms.uTime = G.uTime;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+float ph = instanceMatrix[3].x*.21+instanceMatrix[3].z*.17; float hh = max(position.y-.8,0.); transformed.x += (sin(uTime*1.3+ph)*.045 + sin(uTime*3.1+position.x*4.+ph)*.015)*hh; transformed.z += (cos(uTime*1.1+ph)*.035 + cos(uTime*2.7+position.z*4.)*.015)*hh;
+#endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(.04,.06,.02);');
+  };
+  return m;
+}
+const leafMat = foliageMat(leafTex('leaf')), firMat = foliageMat(leafTex('fir'));
+const vegMats = geo => geo.userData.mk === 'fir' ? [vegMat, firMat] : geo.userData.mk === 'leaf' ? [vegMat, leafMat] : vegMat;
+const grassMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+grassMat.onBeforeCompile = sh => { sh.uniforms.uTime = G.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+float ph = instanceMatrix[3].x*.35+instanceMatrix[3].z*.27; float sw = (sin(uTime*2.1+ph)+.5*sin(uTime*3.7+ph*1.7))*.16*position.y*position.y; transformed.x += sw; transformed.z += sw*.5;
+#endif`); };
+
+/* 撒點：依高度函數與規則產生實例 */
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color();
+function normalY(h, x, z, e = 1) { const dx = h(x + e, z) - h(x - e, z), dz = h(x, z + e) - h(x, z - e); return 2 * e / Math.sqrt(dx * dx + dz * dz + 4 * e * e); }
+function scatter({ geo, mat = vegMat, count, sample, scale = [1, 1], tint, seed = 1, shadow = true }) {
+  const rnd = mulberry32(seed), im = new THREE.InstancedMesh(geo, mat === vegMat ? vegMats(geo) : mat, count);
+  let n = 0, tries = 0;
+  while (n < count && tries < count * 12) {
+    tries++; const s = sample(rnd); if (!s) continue;
+    const sc = lerp(scale[0], scale[1], rnd()) * (s.k ?? 1);
+    _e.set((rnd() - .5) * .12, rnd() * TAU, (rnd() - .5) * .12); _q.setFromEuler(_e);
+    _s.set(sc * (s.sx ?? 1), sc * (s.sy ?? (.85 + rnd() * .35)), sc * (s.sx ?? 1)); _p.set(s.x, s.y - .15 * sc, s.z);
+    _m.compose(_p, _q, _s); im.setMatrixAt(n, _m);
+    const t = tint ? tint(rnd, s) : [1, 1, 1]; _c.setRGB(t[0], t[1], t[2]); im.setColorAt(n, _c); n++;
+  }
+  im.count = n; im.castShadow = shadow; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.userData.vegetation = true;
+  return im;
+}
+const leafTint = (rnd) => { const v = .75 + rnd() * .45, y = rnd() * .25; return [v * (1 + y * .4), v * (1 + y * .1), v * (1 - y * .5)]; };
+const grassTint = (rnd) => { const v = .62 + rnd() * .38, y = rnd(); return [v * (.9 + y * .3), v, v * (.7 - y * .2)]; };
+
+/* 粒子點精靈 */
+function pointsMat() {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uScale: { value: 600 } },
+    vertexShader: 'attribute vec3 color; attribute float size; uniform float uScale; varying vec3 vC; varying float vA; void main(){ vC=color; vA=size>0.?1.:0.; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=size*uScale/max(-mv.z,1.); gl_Position=projectionMatrix*mv; }',
+    fragmentShader: 'varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5||vA<.5) discard; float a=smoothstep(.5,.2,r); vec3 c=vC*(1.15-r*.6)+vec3(.35)*smoothstep(.25,0.,length(d+vec2(.12,.12))); gl_FragColor=vec4(c,a*.95); }'
+  });
+}
+
+/* 標籤資料 */
+const LABELS = []; // {el, world, pos, steps, text, desc}
+function addLabel(world, pos, text, desc, steps, cls = '') { LABELS.push({ world, pos, text, desc, steps, cls }); }
+
+/* ================= 世界框架 ================= */
+const WORLDS = {};
+function defWorld(id, o) { WORLDS[id] = Object.assign({ id, built: false, scene: null, update() { }, water: [], cams: {} }, o); }
+function ensureWorld(id) {
+  const w = WORLDS[id];
+  if (!w.built) { w.scene = new THREE.Scene(); w.build(w); w.built = true; w.scene.traverse(o => { if (o.userData.water) w.water.push(o); }); }
+  return w;
+}
+
+/* 鐘乳石類幾何（車床旋轉體） */
+const SPELEO = (() => {
+  // 擬真鐘乳石／石筍：車床體＋垂直溝槽＋生長環＋瘤狀凸起，並在基部叢生小支
+  function lathe(prof, seed, flute, lump) {
+    const g = new THREE.LatheGeometry(prof, 18); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < 1e-5) continue; const a = Math.atan2(z, x);
+      const k = 1 + flute * (Math.cos(a * 5 + seed) * .6 + Math.cos(a * 11 + seed * 2) * .4) + lump * (noise(Math.cos(a) * 2 + seed, y * 6 + Math.sin(a) * 2) - .5) * 2;
+      p.setX(i, x * k); p.setZ(i, z * k); }
+    return g;
+  }
+  function dripProf(seed, n = 30) { const P = []; for (let i = 0; i <= n; i++) { const t = i / n; let r = .5 * Math.pow(1 - t, 1.35) + .5 * Math.pow(1 - t, 5) + .02; r *= 1 + .07 * Math.sin(t * 19 + seed) + .05 * Math.sin(t * 41 + seed * 3); P.push(new THREE.Vector2(r, -t)); } return P.reverse(); }
+  function mitProf(seed, n = 30) { const P = []; for (let i = 0; i <= n; i++) { const t = i / n; let r = .42 * Math.pow(1 - t, .55) + .5 * Math.pow(1 - t, 3.5) + .1; r *= (1 + .1 * Math.sin(t * 15 + seed) + .06 * Math.sin(t * 33 + seed)) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 3))); P.push(new THREE.Vector2(Math.max(r, .01), t)); } return P; }
+  function finish(parts) { let g = mergeGeometries(parts.map(x => { x.deleteAttribute('uv'); x.deleteAttribute('normal'); return x.index ? x.toNonIndexed() : x; })); g = mergeVertices(g, 1e-4); g.computeVertexNormals(); setModeAll(setColorAll(g, [1, 1, 1]), 1); g.computeBoundingSphere(); return g; }
+  const T = [], M = [];
+  for (let v = 0; v < 3; v++) {
+    const r = mulberry32(31 + v), parts = [lathe(dripProf(v * 2.1), v, .09, .1)];
+    const nk = 2 + v * 2; for (let k = 0; k < nk; k++) { const a = r() * TAU, d = .35 + r() * .45, s = .22 + r() * .35, L = .25 + r() * .6; const g = lathe(dripProf(k + v * 5, 18), k + v, .06, .1); g.scale(s, L, s); g.translate(Math.cos(a) * d, 0, Math.sin(a) * d); parts.push(g); }
+    T.push(finish(parts));
+    const r2 = mulberry32(77 + v), mp = [lathe(mitProf(v * 1.7), v + 4, .08, .24)];
+    const nm = 1 + v * 2; for (let k = 0; k < nm; k++) { const a = r2() * TAU, d = .45 + r2() * .4, s = .3 + r2() * .35, H = .15 + r2() * .35; const g = lathe(mitProf(k + v * 3, 18), k + 9, .06, .18); g.scale(s, H, s); g.translate(Math.cos(a) * d, 0, Math.sin(a) * d); mp.push(g); }
+    M.push(finish(mp));
+  }
+  return { T, M, stalactite: T[0], stalagmite: M[0] };
+})();
+const speleoMat = terrainMat({ rock: 0xfff4e2, rock2: 0xc89a6a, strata: .16, strataF: 2.6, texS: .18, bump: 1.0, rough: .48, env: .25, tint: 1 });
+const speleoMatDS = terrainMat({ side: THREE.DoubleSide, rock: 0xfff4e2, rock2: 0xc89a6a, strata: .16, strataF: 2.6, texS: .18, bump: 1.0, rough: .48, env: .25, tint: 1 });
+const SPELEO_COLS = [0xf3d6a6, 0xe9bd82, 0xd99a5c, 0xf8e6c8, 0xcf8a4c, 0xe6c294].map(c => new THREE.Color(c));
+
+function pinnacleGeo(seed) {
+  const g = new THREE.CylinderGeometry(.16, 1, 1, 14, 12, false); g.translate(0, .5, 0);
+  const p = g.attributes.position; const lean = (hash2(seed, 3) - .5) * .4;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < 1e-5) continue;
+    const a = Math.atan2(z, x);
+    const k = 1 + (noise(Math.cos(a) * 1.8 + seed, y * 3.2 + Math.sin(a) * 1.8) - .5) * .6 + .09 * Math.cos(a * 7 + y * 2) + (y > .9 ? -.4 : 0);
+    p.setXYZ(i, x * k + lean * y * y, y, z * k * .8);
+  }
+  g.computeVertexNormals(); setModeAll(g, 1); setColorAll(g, [1, 1, 1]); return g;
+}
+
+/* 牆面（剖面）工具 */
+function faceGeo(pts, side, pos) {
+  // pts: 2D 輪廓 [[u,y]...]
+  const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
+  return { sh, finish(g) { xform(g, side, pos); return g; } };
+}
+function xform(g, side, pos) {
+  if (side === 'back') g.rotateY(Math.PI); else if (side === 'left') g.rotateY(-Math.PI / 2); else if (side === 'right') g.rotateY(Math.PI / 2);
+  if (side === 'front' || side === 'back') g.translate(0, 0, pos); else g.translate(pos, 0, 0);
+  return g;
+}
+function soilRibbon(prof, side, pos, mat) {
+  // prof: [[u,y]] 由小到大
+  const P = [], I = []; prof.forEach(([u, y], i) => { P.push(u, y + .15, .1, u, y - 2.4, .1); if (i) { const a = (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+  setColorAll(g, C(0x6b4a2e)); setModeAll(g, 2); xform(g, side, pos);
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
+}
+
+function addSkirt(sc, h, x0, x1, z0, z1, base, st = 2) {
+  const mat = terrainMat({ side: THREE.DoubleSide, strataF: .6, sa: 0, sb: .01, rock: 0xc2bcae, rock2: 0x8f897d });
+  const prof = (fn, a, b) => { const r = []; for (let u = a; u <= b + 1e-6; u += st) r.push([u, fn(u)]); return r; };
+  const mk = (pr, side, pos) => { const f = new THREE.Shape([[pr[0][0], base], [pr[pr.length - 1][0], base], ...pr.slice().reverse()].map(p => new THREE.Vector2(p[0], p[1]))); const g = setModeAll(setColorAll(xform(new THREE.ShapeGeometry(f), side, pos), [1, 1, 1]), 1); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; sc.add(m); sc.add(soilRibbon(pr, side, pos, mat)); };
+  mk(prof(u => h(u, z1), x0, x1), 'front', z1); mk(prof(u => h(-u, z0), -x1, -x0), 'back', z0);
+  mk(prof(u => h(x0, u), z0, z1), 'left', x0); mk(prof(u => h(x1, -u), -z1, -z0), 'right', x1);
+}
+/* ================= 世界一：剖面方塊（總覽、原理、地下） ================= */
+const BK = { x0: -120, x1: 120, z0: -70, zf: 40, z1: 72, base: -72, cave: { cx: -5, cy: -34, rx: 31, ry: 11 }, shaft: [-30, -24], wt: -48 };
+const BPEAKS = [[-80, -35, 30, 40], [-30, -48, 28, 50], [28, -32, 30, 46], [-98, 8, 22, 28], [48, 4, 22, 32], [-4, -8, 18, 22], [105, -45, 22, 30], [-72, 32, 26, 44], [22, 38, 26, 50], [-118, 55, 18, 26], [60, 56, 16, 24]];
+function hB(x, z) {
+  let h = 17 + fbm(x * .022 + 5, z * .022) * 12;
+  for (const p of BPEAKS) { const d = Math.hypot(x - p[0], z - p[1]); if (d < p[2]) { const s = d / p[2]; h += p[3] * Math.pow(1 - s * s, 1.7) * (.9 + .2 * noise(x * .1, z * .1)); } }
+  const vx = 88 + 6 * Math.sin(z * .05), vd = Math.abs(x - vx); h = lerp(h, 5.5 + noise(x * .2, z * .2), 1 - sstep(7, 22, vd));
+  const dd = Math.hypot(x + 27, z - 40); if (dd < 17) h -= 13 * Math.pow(1 - dd / 17, 1.3);
+  return h;
+}
+const caveCeil = x => { const c = BK.cave, u = (x - c.cx) / c.rx; return Math.abs(u) >= 1 ? c.cy : c.cy + c.ry * Math.sqrt(1 - u * u) * .92; };
+const caveFloor = x => { const c = BK.cave, u = (x - c.cx) / c.rx; return Math.abs(u) >= 1 ? c.cy : c.cy - c.ry * .72 * Math.sqrt(1 - u * u) * .92; };
+function groundColorB(x, y, z, ny) { const g = fbm(x * .05, z * .05); return mixc(C(0x4f9a26), C(0x8cc43c), g); }
+
+defWorld('block', {
+  cams: { 斜視: [[150, 95, 235], [0, -8, 0]], 正面: [[0, -5, 260], [0, -12, 0]], 俯視: [[0, 330, 60], [0, 0, 0]], 近看: [[-5, -20, 110], [-5, -32, 30]] },
+  build(w) {
+    const sc = w.scene; w.sky = makeSky(sc, 0x6fa6d8, 0xdfeaf0, 0xc9d6c4, 500, 2200);
+    sc.environment = envFromSky(0x6fa6d8, 0xdfeaf0, 0x8a9878);
+    w.L = addLights(sc, { ext: 200 });
+    const tmat = terrainMat({ hmin: -5, hmax: 85, cstep: 4 });
+    const wmat = terrainMat({ side: THREE.DoubleSide, strataF: .6, sa: 0, sb: .01, rock: 0xc2bcae, rock2: 0x8f897d });
+    const cmat = terrainMat({ side: THREE.DoubleSide, rock: 0xc49364, rock2: 0x7e5536, strataF: 1.1, env: .2 });
+    w.mats = [tmat, wmat];
+    // 主體地表
+    const top = buildTerrain({ w: 240, d: 110, nx: 200, nz: 92, cx: 0, cz: -15, h: hB, color: groundColorB, mat: tmat }); sc.add(top);
+    const prof = (fn, a, b, st = 1.5) => { const r = []; for (let u = a; u <= b + 1e-6; u += st) r.push([u, fn(u)]); return r; };
+    // 背面、左右
+    const add = (g, m = wmat) => { const me = new THREE.Mesh(g, m); me.receiveShadow = true; me.castShadow = true; sc.add(me); return me; };
+    { const pr = prof(u => hB(-u, BK.z0), -120, 120); const f = faceGeo([[-120, BK.base], [120, BK.base], ...pr.slice().reverse()]); add(setModeAll(setColorAll(xform(new THREE.ShapeGeometry(f.sh), 'back', BK.z0), [1, 1, 1]), 1)); sc.add(soilRibbon(pr, 'back', BK.z0 - .01, wmat)); }
+    { const pr = prof(u => hB(-120, u), BK.z0, BK.zf); const f = faceGeo([[BK.z0, BK.base], [BK.zf, BK.base], ...pr.slice().reverse()]); add(setModeAll(setColorAll(xform(new THREE.ShapeGeometry(f.sh), 'left', -120), [1, 1, 1]), 1)); sc.add(soilRibbon(pr, 'left', -120.01, wmat)); }
+    { const pr = prof(u => hB(120, -u), -BK.zf, -BK.z0); const f = faceGeo([[-BK.zf, BK.base], [-BK.z0, BK.base], ...pr.slice().reverse()]); add(setModeAll(setColorAll(xform(new THREE.ShapeGeometry(f.sh), 'right', 120), [1, 1, 1]), 1)); sc.add(soilRibbon(pr, 'right', 120.01, wmat)); }
+    // 正面剖面（含溶洞、落水洞、地下河）
+    const c = BK.cave, N = 90, cp = [];
+    for (let i = 0; i < N; i++) { const t = i / N * TAU, s = Math.sin(t), n = noise(Math.cos(t) * 2 + 4, s * 2) - .5; cp.push([c.cx + c.rx * Math.cos(t) * (1 + .07 * n), c.cy + c.ry * s * (s < 0 ? .72 : 1) * (1 + .18 * n)]); }
+    const [sl, sr] = BK.shaft; let iR = 0, iL = 0, bR = 1e9, bL = 1e9;
+    cp.forEach((p, i) => { if (Math.sin(i / N * TAU) <= 0) return; if (Math.abs(p[0] - sr) < bR) { bR = Math.abs(p[0] - sr); iR = i; } if (Math.abs(p[0] - sl) < bL) { bL = Math.abs(p[0] - sl); iL = i; } });
+    const fz = BK.zf, front = [];
+    for (let u = 120; u > sr; u -= 1.5) front.push([u, hB(u, fz)]);
+    front.push([sr, hB(sr, fz)]); front.push([sr, cp[iR][1] + .5]);
+    for (let k = 0, i = iR; k < N; k++) { front.push(cp[i]); if (i === iL) break; i = (i - 1 + N) % N; }
+    front.push([sl, cp[iL][1] + .5]); front.push([sl, hB(sl, fz)]);
+    for (let u = sl - 1.5; u >= -120; u -= 1.5) front.push([u, hB(u, fz)]);
+    front.push([-120, hB(-120, fz)], [-120, BK.base], [120, BK.base]);
+    const fs = new THREE.Shape(front.map(p => new THREE.Vector2(p[0], p[1])));
+    const rv = []; for (let i = 0; i <= 40; i++) { const t = i / 40; rv.push([lerp(-62, 100, t), -54 + 3.6 * Math.pow(Math.sin(Math.PI * t), .5) + Math.sin(t * 9) * .6]); }
+    for (let i = 40; i >= 0; i--) { const t = i / 40; rv.push([lerp(-62, 100, t), -54 - 2.6 * Math.pow(Math.sin(Math.PI * t), .5)]); }
+    fs.holes.push(new THREE.Path(rv.map(p => new THREE.Vector2(p[0], p[1]))));
+    const fg = new THREE.ShapeGeometry(fs); fg.translate(0, 0, fz); add(setModeAll(setColorAll(fg, [1, 1, 1]), 1));
+    sc.add(soilRibbon(prof(u => hB(u, fz), -120, sl), 'front', fz + .01, wmat)); sc.add(soilRibbon(prof(u => hB(u, fz), sr, 120), 'front', fz + .01, wmat));
+    // 洞穴腔體
+    const cavity = (pts, depth, mat) => {
+      const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
+      const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, steps: 2 }); g.translate(0, 0, fz - depth);
+      setModeAll(setColorAll(g, [1, 1, 1]), 1);
+      const m = new THREE.Mesh(g, [new THREE.MeshBasicMaterial({ visible: false }), mat]); m.receiveShadow = true; sc.add(m);
+      const b = new THREE.ShapeGeometry(s); b.translate(0, 0, fz - depth); setModeAll(setColorAll(b, [1, 1, 1]), 1); sc.add(new THREE.Mesh(b, mat));
+    };
+    cavity(cp, 26, cmat);
+    const shTop = hB((sl + sr) / 2, fz) + 2;
+    cavity([[sl, cp[iL][1] - 1], [sr, cp[iR][1] - 1], [sr, shTop], [sl, shTop]], 6, cmat);
+    cavity(rv, 30, cmat);
+    // 地下河水面
+    const riv = new THREE.Mesh(new THREE.PlaneGeometry(162, 30), waterMat(0x2e7e93, { op: .95 })); riv.rotation.x = -Math.PI / 2; riv.position.set(19, -55.2, fz - 15); riv.userData.water = true; sc.add(riv);
+    // 洞內鐘乳石
+    const rnd = mulberry32(11), nS = 110;
+    const sT = new THREE.InstancedMesh(SPELEO.stalactite, speleoMat, nS), sM = new THREE.InstancedMesh(SPELEO.stalagmite, speleoMat, nS);
+    w.speleo = []; let k = 0;
+    for (let i = 0; i < nS; i++) {
+      const x = c.cx + (rnd() * 2 - 1) * c.rx * .86, z = fz - 2 - rnd() * 22; if (x > sl - 2 && x < sr + 2) continue;
+      const ce = caveCeil(x), fl = caveFloor(x), gap = ce - fl; const L = gap * (.15 + rnd() * .35), Hh = gap * (.1 + rnd() * .3), r = .5 + rnd() * .9;
+      w.speleo.push({ x, z, ce: ce + .6, fl: fl - .4, L, H: Hh, r, gap }); const cc = SPELEO_COLS[(rnd() * SPELEO_COLS.length) | 0];
+      sT.setColorAt(k, cc); sM.setColorAt(k, cc); k++;
+    }
+    sT.count = sM.count = k; sc.add(sT, sM); w.sT = sT; w.sM = sM; w.setGrowth = g => {
+      w.speleo.forEach((s, i) => {
+        _m.compose(_p.set(s.x, s.ce, s.z), _q.identity(), _s.set(s.r, Math.max(.05, s.L * g), s.r)); sT.setMatrixAt(i, _m);
+        _m.compose(_p.set(s.x, s.fl, s.z), _q.identity(), _s.set(s.r * 1.3, Math.max(.05, s.H * g), s.r * 1.3)); sM.setMatrixAt(i, _m);
+      }); sT.instanceMatrix.needsUpdate = sM.instanceMatrix.needsUpdate = true;
+    }; w.setGrowth(1);
+    const pl = new THREE.PointLight(0xffb36b, 900, 80, 2); pl.position.set(-5, -32, fz - 6); sc.add(pl);
+    const pl2 = new THREE.PointLight(0xff8fb0, 400, 60, 2); pl2.position.set(-25, -36, fz - 14); sc.add(pl2);
+    const pl3 = new THREE.PointLight(0x8fe0ff, 300, 70, 2); pl3.position.set(40, -54, fz - 8); sc.add(pl3);
+    // 地下水面示意帶（飽和帶）
+    const wt = new THREE.Mesh(new THREE.PlaneGeometry(240, BK.wt - BK.base), new THREE.MeshBasicMaterial({ color: 0x3a8fd0, transparent: true, opacity: .16, depthWrite: false }));
+    wt.position.set(0, (BK.wt + BK.base) / 2, fz + .2); wt.userData.water = true; sc.add(wt);
+    const wl = new THREE.Mesh(new THREE.PlaneGeometry(240, .5), new THREE.MeshBasicMaterial({ color: 0x2f7fd0 })); wl.position.set(0, BK.wt, fz + .25); wl.userData.water = true; sc.add(wl);
+    // 地表河
+    const sr2 = new THREE.Mesh(new THREE.PlaneGeometry(36, BK.zf - BK.z0, 1, 1), waterMat(0x3a8ea0)); sr2.rotation.x = -Math.PI / 2; sr2.position.set(88, 7.3, (BK.zf + BK.z0) / 2); sr2.userData.water = true; sc.add(sr2);
+    // 裂隙
+    w.fis = [{ x: -96 }, { x: -62 }, { x: -27, shaft: 1 }, { x: 6 }, { x: 36 }, { x: 64 }].map(f => { f.top = hB(f.x, fz) - 1; f.bot = (f.x > c.cx - c.rx && f.x < c.cx + c.rx) ? caveCeil(f.x) + 1 : BK.wt; return f; });
+    const fisMat = new THREE.MeshBasicMaterial({ color: 0x3b3128, transparent: true, opacity: .85 });
+    w.fisMat = fisMat;
+    w.fis.forEach(f => { if (f.shaft) return; const P = [], I = []; let n = 0; for (let y = f.top; y > f.bot; y -= 2) { const xo = f.x + (noise(y * .3, f.x) - .5) * 3; const wd = .45 + .35 * noise(y * .5, f.x * 2); P.push(xo - wd, y, 0, xo + wd, y, 0); if (n) { const a = (n - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } n++; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const m = new THREE.Mesh(g, fisMat); m.position.z = fz + .12; sc.add(m); });
+    // 覆蓋塊（剖面開關）
+    const slab = new THREE.Group(); w.slab = slab; sc.add(slab);
+    const smat = terrainMat({ hmin: -5, hmax: 85, cstep: 4 }), swm = terrainMat({ side: THREE.DoubleSide, strataF: .6, sa: 0, sb: .01, rock: 0xc2bcae, rock2: 0x8f897d });
+    w.slabMats = [smat, swm];
+    slab.add(buildTerrain({ w: 240, d: BK.z1 - BK.zf, nx: 200, nz: 26, cx: 0, cz: (BK.zf + BK.z1) / 2, h: hB, color: groundColorB, mat: smat }));
+    { const pr = prof(u => hB(u, BK.z1), -120, 120); const f = faceGeo([[-120, BK.base], [120, BK.base], ...pr.slice().reverse()]); const g = setModeAll(setColorAll(new THREE.ShapeGeometry(f.sh), [1, 1, 1]), 1); g.translate(0, 0, BK.z1); slab.add(new THREE.Mesh(g, swm)); slab.add(soilRibbon(pr, 'front', BK.z1 + .01, swm)); }
+    { const pr = prof(u => hB(-120, u), BK.zf, BK.z1); const f = faceGeo([[BK.zf, BK.base], [BK.z1, BK.base], ...pr.slice().reverse()]); slab.add(new THREE.Mesh(setModeAll(setColorAll(xform(new THREE.ShapeGeometry(f.sh), 'left', -120), [1, 1, 1]), 1), swm)); }
+    { const pr = prof(u => hB(120, -u), -BK.z1, -BK.zf); const f = faceGeo([[-BK.z1, BK.base], [-BK.zf, BK.base], ...pr.slice().reverse()]); slab.add(new THREE.Mesh(setModeAll(setColorAll(xform(new THREE.ShapeGeometry(f.sh), 'right', 120), [1, 1, 1]), 1), swm)); }
+    const sw2 = new THREE.Mesh(new THREE.PlaneGeometry(36, BK.z1 - BK.zf), waterMat(0x3a8ea0)); sw2.rotation.x = -Math.PI / 2; sw2.position.set(88, 7.3, (BK.zf + BK.z1) / 2); sw2.userData.water = true; slab.add(sw2);
+    slab.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+    slab.visible = false; w.slabT = 0;
+    // 植被
+    const inB = (x, z) => x > -118 && x < 118 && z > BK.z0 + 1 && z < BK.z1 - 1;
+    const vs = (dens, za = BK.z0 + 1, zb = BK.zf - .5) => rnd => { const x = -118 + rnd() * 236, z = za + rnd() * (zb - za); const y = hB(x, z), ny = normalY(hB, x, z); if (ny < .62 || Math.abs(x - 88) < 13) return null; if (fbm(x * .03, z * .03) < dens) return null; return { x, y, z }; };
+    const tB = scatter({ geo: TREE_GEOS.broad, count: 2600, sample: vs(.32), scale: [1.6, 2.6], tint: leafTint, seed: 3 });
+    const tC = scatter({ geo: TREE_GEOS.conifer, count: 900, sample: vs(.45), scale: [1.6, 2.4], tint: leafTint, seed: 4 });
+    const tS = scatter({ geo: TREE_GEOS.shrub, count: 5000, sample: vs(.2), shadow: false, scale: [1.4, 2.6], tint: leafTint, seed: 5 });
+    const gr = scatter({ geo: TREE_GEOS.blade, mat: grassMat, count: 22000, sample: rnd => { const x = -118 + rnd() * 236, z = 0 + rnd() * 39.5; const y = hB(x, z); if (normalY(hB, x, z) < .7 || Math.abs(x - 88) < 11) return null; return { x, y: y + .1, z }; }, scale: [.9, 1.8], tint: grassTint, seed: 6, shadow: false });
+    [tB, tC, tS, gr].forEach(m => sc.add(m));
+    slab.add(scatter({ geo: TREE_GEOS.broad, count: 700, sample: vs(.32, BK.zf + .5, BK.z1 - 1), scale: [1.6, 2.6], tint: leafTint, seed: 7 }));
+    slab.add(scatter({ geo: TREE_GEOS.shrub, count: 1400, sample: vs(.2, BK.zf + .5, BK.z1 - 1), shadow: false, scale: [1.4, 2.6], tint: leafTint, seed: 8 }));
+    // 雨滴／溶液粒子
+    const NP = 1500, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3), ps = new Float32Array(NP);
+    pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3)); pg.setAttribute('size', new THREE.BufferAttribute(ps, 1));
+    const pts = new THREE.Points(pg, pointsMat()); pts.frustumCulled = false; sc.add(pts); w.pts = pts;
+    const P = []; const r2 = mulberry32(99);
+    for (let i = 0; i < NP; i++) P.push({ x: 0, y: 0, z: fz + 1, st: 0, v: 0, f: null, k: r2(), t: 0 });
+    w.P = P; w.proc = { co2: .7, flow: .6, esc: .4, on: false };
+    const spawn = (p, r) => { p.st = p.k < .78 ? 0 : 2; if (p.st === 0) { p.x = -116 + r() * 232; p.y = 60 + r() * 50; p.v = 18 + r() * 10; } else { p.x = c.cx + (r() * 2 - 1) * c.rx * .8; p.y = caveFloor(p.x) + r() * 3; p.v = 2 + r() * 2; } p.t = 0; };
+    P.forEach(p => { spawn(p, r2); if (p.st === 0) p.y -= r2() * 60; });
+    const cBlue = C(0x3a8dff), cWhite = C(0xf4f1e6), cPurple = C(0xb07cff);
+    w.update = (dt, t) => {
+      // 覆蓋塊動畫
+      const want = UI.cut ? 0 : 1; w.slabT += (want - w.slabT) * Math.min(1, dt * 4);
+      const st = w.slabT; slab.visible = st > .01; slab.position.y = (1 - st) * -95; slab.position.z = (1 - st) * 25;
+      // 粒子
+      const on = w.proc.on && UI.water; pts.visible = on; if (!on) return;
+      const { co2, flow, esc } = w.proc, sp = .45 + flow * 1.4;
+      for (let i = 0; i < NP; i++) {
+        const p = P[i];
+        if (p.st === 0) { p.y -= p.v * dt * sp; const ht = hB(p.x, fz); if (p.y < ht) { if (p.k > co2 * .78) { spawn(p, r2); continue; } let b = w.fis[0], bd = 1e9; w.fis.forEach(f => { const d = Math.abs(f.x - p.x); if (d < bd) { bd = d; b = f; } }); p.f = b; p.st = 1; p.v = 4 + r2() * 5; } }
+        else if (p.st === 1) { p.y -= p.v * dt * sp; p.x += ((p.f.x + (noise(p.y * .3, p.f.x) - .5) * 3) - p.x) * Math.min(1, dt * 3); p.t = Math.min(1, p.t + dt * .5); if (p.y < p.f.bot) spawn(p, r2); }
+        else { p.y += p.v * dt; if (p.k > .78 + esc * .22 || p.y > caveCeil(p.x) - .5) spawn(p, r2); }
+        pp[i * 3] = p.x; pp[i * 3 + 1] = p.y; pp[i * 3 + 2] = fz + (p.st === 2 ? -.5 : 1);
+        let cc = p.st === 0 ? cBlue : (p.st === 1 ? mixc(cBlue, cWhite, p.t) : cPurple);
+        pc[i * 3] = cc[0]; pc[i * 3 + 1] = cc[1]; pc[i * 3 + 2] = cc[2];
+        ps[i] = p.st === 0 ? 1.6 : p.st === 1 ? 1.4 : 1.3;
+      }
+      pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = pg.attributes.size.needsUpdate = true;
+      const dis = clamp(co2 * .65 + flow * .45 - esc * .3, 0, 1);
+      fisMat.color.setRGB(lerp(.23, .78, dis), lerp(.19, .3, dis), lerp(.16, .2, dis));
+    };
+    // 標籤
+    const L = (p, t, d, s) => addLabel('block', V(...p), t, d, s);
+    L([-27, 12, fz], '滲穴', '地表呈碗狀的封閉凹地，底部常連通落水洞。', ['p0', 'ov3', 'u1']);
+    L([-27, -12, fz + .5], '落水洞', '地表水沿垂直裂隙溶蝕擴大而成的通道，把地表水直接導入地下河。', ['p0', 'ov3', 'u1', 'p2']);
+    L([-5, -22, fz + .5], '溶洞', '地下水沿岩層裂隙長期溶蝕，形成的地下空間。', ['p0', 'ov3', 'u1']);
+    L([30, -51, fz + .5], '地下河（伏流）', '在地下溶洞系統中流動的河流，常在山麓以泉水或伏流出口流出。', ['p0', 'ov3', 'u1']);
+    L([108, BK.wt, fz + .5], '地下水面', '地下水面以下為飽和帶，岩層孔隙充滿水；以上為通氣帶，水向下滲流。', ['p0', 'u1', 'p4']);
+    L([88, 9, fz], '地表河', '石灰岩區地表水易沿裂隙滲入地下，地表河常不連續，甚至成為「乾谷」。', ['p0']);
+    L([22, 72, 38], '石灰岩山峰', '石灰岩山峰之間多為滲穴與窪盆，地表水易滲入地下。', ['p0']);
+    L([-100, -15, fz + .5], '石灰岩層（層理）', '石灰岩由海底碳酸鈣沉積而成，成層分布；層面與節理是地下水最先溶蝕的通道。', ['ov2']);
+    L([-62, 10, fz + .5], '節理・裂隙', '岩層中的裂縫，含 CO₂ 的水沿此下滲並溶蝕擴大。', ['ov2', 'p2', 'p4']);
+    L([-27, 38, fz], '雨水溶進 CO₂（來自空氣、土壤）', '雨水溶入大氣與土壤中的二氧化碳，成為具溶蝕力的弱酸性水。', ['p1', 'p2']);
+    L([-60, -30, fz + .5], '溶蝕：岩石溶解', '反應向右進行：碳酸鈣被溶解，以鈣離子與碳酸氫根離子隨水帶走。', ['p1', 'p2']);
+    L([5, -30, fz + .5], '沉積：碳酸鈣析出', '水滴進入洞穴後壓力降低、CO₂ 逸出，反應向左，碳酸鈣沉積成鐘乳石與石筍。', ['p1', 'p3', 'u3']);
+    L([-20, -40, fz - 2], '石筍', '由洞底向上生長。', ['u1', 'p3']);
+    L([10, -28, fz - 2], '鐘乳石', '由洞頂向下生長。', ['u1', 'p3']);
+  }
+});
+
+/* ================= 世界二：地表地形 ================= */
+const SITES = {
+  lapies: { x: -175, z: 95, r: 36 }, forest: { x: -165, z: -75, r: 48 }, doline: { x: -20, z: -88, r: 24 }, polje: { x: -80, z: 22, r: 58 },
+  trav: { x0: -128, x1: -48, z0: 112, z1: 180 }, cluster: { x: 160, z: -140 }, tower: { x: 140, z: 10 }, lone: { x: 205, z: 150, r: 17, a: 62 },
+  tk: { x: -110, z: -138, R: 22 }, bz: -176,
+};
+const gorgeX = z => SITES.tk.x + 3 * Math.sin(z * .09);
+const riverX = z => 150 + 50 * Math.sin(z * .012 + .6) + 18 * Math.sin(z * .031);
+const S_PEAKS = [], CL_PEAKS = [], CL_DEP = [];
+(() => {
+  const r = mulberry32(7); let tr = 0;
+  while (S_PEAKS.length < 36 && tr < 5000) { tr++; const x = 55 + r() * 205, z = -82 + r() * 175; if (Math.abs(x - riverX(z)) < 20) continue; if (Math.hypot(x - SITES.lone.x, z - SITES.lone.z) < 75) continue; if (S_PEAKS.some(p => Math.hypot(p.x - x, p.z - z) < 30)) continue; S_PEAKS.push({ x, z, r: 11 + r() * 7, a: 34 + r() * 30 }); }
+  S_PEAKS.push(SITES.lone);
+  for (let gx = 40; gx <= 270; gx += 30) for (let gz = -200; gz <= -80; gz += 30) { CL_PEAKS.push({ x: gx + (r() - .5) * 16, z: gz + (r() - .5) * 16, r: 20 + r() * 6, a: 26 + r() * 20 }); CL_DEP.push({ x: gx + 15 + (r() - .5) * 8, z: gz + 15 + (r() - .5) * 8, r: 11 + r() * 5 }); }
+})();
+const tower = u => u < 1 ? Math.max(Math.pow(1 - Math.pow(u, 2.6), .55), .1 * Math.pow(Math.max(0, 1 - u / 1.5), 2)) : .1 * Math.pow(Math.max(0, 1 - u / 1.5), 2);
+const bell = u => u < 1 ? Math.pow(1 - u * u, 1.8) : 0;
+function plainMask(x, z) { return sstep(-25, 40, x + 18 * (noise(z * .012, 3) - .5)); }
+function hS(x, z) {
+  const up = 21 + fbm(x * .011 + 3, z * .011) * 22;
+  const pl = 4 + fbm(x * .03, z * .03) * 1.6;
+  const pm = plainMask(x, z);
+  let h = up * (1 - pm) + pl * pm;
+  const cm = sstep(-70, -105, z) * sstep(25, 65, x);
+  if (cm > 0) {
+    let base = 34 + fbm(x * .04, z * .04) * 5, pk = 0;
+    for (const d of CL_DEP) { const dd = Math.hypot(x - d.x, z - d.z); if (dd < d.r * 1.6) base -= 16 * (1 - sstep(0, d.r * 1.6, dd)); }
+    for (const p of CL_PEAKS) { const dd = Math.hypot(x - p.x, z - p.z); if (dd < p.r) pk = Math.max(pk, p.a * bell(dd / p.r)); }
+    h = lerp(h, base + pk * (.85 + .3 * noise(x * .08, z * .08)), cm);
+  }
+  for (const p of S_PEAKS) { const dd = Math.hypot(x - p.x, z - p.z); if (dd < p.r * 1.5) h = Math.max(h, pl + p.a * tower(dd / p.r) * (.86 + .28 * fbm(x * .09, z * .09, 3))); }
+  const rd = Math.abs(x - riverX(z)); if (pm > .8 && cm < .3 && rd < 10) h = Math.min(h, lerp(h, .4, 1 - sstep(5, 10, rd)));
+  { const s = SITES.polje, d = Math.hypot(x - s.x, z - s.z); if (d < s.r) h = lerp(h, 11 + fbm(x * .05, z * .05) * 1.2, 1 - sstep(34, s.r, d)); }
+  { const s = SITES.doline, d = Math.hypot(x - s.x, z - s.z); if (d < s.r) h -= 19 * Math.pow(1 - d / s.r, 1.25); }
+  { const s = SITES.forest, d = Math.hypot(x - s.x, z - s.z); if (d < s.r) h -= 6 * (1 - sstep(28, s.r, d)); }
+  { const s = SITES.lapies, d = Math.hypot(x - s.x, z - s.z); if (d < s.r) { const m = 1 - sstep(s.r * .6, s.r, d); const g = Math.abs(Math.sin(x * .5 + z * .22 + 3 * fbm(x * .04, z * .04))); h -= 2.8 * Math.pow(1 - g, 5) * m; h += 1.2 * m; } }
+  { const T = SITES.tk, d = Math.hypot(x - T.x, z - T.z), a = Math.atan2(z - T.z, x - T.x), R = T.R * (1 + .09 * (noise(Math.cos(a) * 2 + 5, Math.sin(a) * 2) - .5) * 2); if (d < R + 3) { const fl = -6 + fbm(x * .08, z * .08) * 4.5; h = lerp(fl, h, sstep(R - 1.5, R + 1.5, d)); } }
+  { const T = SITES.tk; if (z < T.z - T.R + 6 && z > -206) { const dx = Math.abs(x - gorgeX(z)), w = 7 + 1.2 * noise(z * .1, 3); if (dx < w + 3) h = lerp(-6 + noise(x * .2, z * .2) * 1.5, h, sstep(w - 1.2, w + 1.6, dx)); } }
+  { const t = SITES.trav; const mx = sstep(t.x0 - 14, t.x0, x) * (1 - sstep(t.x1, t.x1 + 14, x)), mz = sstep(t.z0 - 14, t.z0, z) * (1 - sstep(t.z1, t.z1 + 10, z)); const m = mx * mz; if (m > 0) h = lerp(h, 40 - (z - t.z0) * .33 - 1.2, m); }
+  return h;
+}
+const FIELD_P = [0x8fbf4a, 0xe0c64a, 0xb7d36b, 0x6f9a3a, 0x9fc0a8, 0xd4b84e, 0x7fae3e].map(C);
+function fieldColor(x, z) { const a = .35, u = x * Math.cos(a) + z * Math.sin(a), v = -x * Math.sin(a) + z * Math.cos(a); const cu = Math.floor(u / 15), cv = Math.floor(v / 10); let c = FIELD_P[Math.floor(hash2(cu, cv) * FIELD_P.length)]; const fu = u / 15 - cu, fv = v / 10 - cv; if (fu < .06 || fv < .08) c = mixc(c, C(0x5d7a35), .55); return c; }
+function surfColor(x, y, z, ny) {
+  const pm = plainMask(x, z), g = fbm(x * .04, z * .04);
+  let c = mixc(C(0x5aa82c), C(0xa2cf48), g);
+  const pl = 4 + fbm(x * .03, z * .03) * 1.6;
+  const rd = Math.abs(x - riverX(z)); if (pm > .7 && rd > 8 && rd < 12 && y < pl + 1) c = C(0xb9a57c);
+  if (y > pl + 6 && pm > .5) c = mixc(C(0x46942a), C(0x7cbf3c), g);
+  const t = SITES.trav; if (x > t.x0 - 2 && x < t.x1 + 2 && z > t.z0 - 2 && z < t.z1 + 2) { const md = travMask(x, z); if (md > -1.5) c = mixc(C(0xf4f1ea), C(0xdcd4c4), fbm(x * .2, z * .2)); }
+  return c;
+}
+function surfField(x, y, z) { const pm = plainMask(x, z), pl = 4 + fbm(x * .03, z * .03) * 1.6, rd = Math.abs(x - riverX(z)); if (pm > .7 && rd > 8 && rd < 12 && y < pl + 1) return 0; if (pm > .6 && y < pl + 1.4) return 1; const s = SITES.polje; return Math.hypot(x - s.x, z - s.z) < 36 ? 1 : 0; }
+function surfMode(x, y, z) {
+  const s = SITES.lapies, d = Math.hypot(x - s.x, z - s.z); if (d < s.r * .8) return 1;
+  const t = SITES.trav; if (x > t.x0 - 2 && x < t.x1 + 2 && z > t.z0 - 2 && z < t.z1 + 2) return 2;
+  return 0;
+}
+
+defWorld('surface', {
+  ground: (x, z) => hS(x, z),
+  cams: { 斜視: [[60, 210, 420], [0, 0, 0]], 俯視: [[0, 560, 40], [0, 0, 0]], 正面: [[0, 60, 380], [0, 20, 0]], 近看: [[-60, 70, 160], [-60, 20, 40]] },
+  build(w) {
+    const sc = w.scene; makeSky(sc, 0x3f8ee0, 0xcfe4f3, 0xc9d6c4, 450, 1900);
+    sc.environment = envFromSky(0x6aa3d6, 0xe3ecf0, 0x8a9878);
+    w.L = addLights(sc, { ext: 330, pos: [200, 300, 160], hi: 1.0, sky: 0xcfe6ff, ground: 0x5f7d3c, sun: 0xfff0d2, si: 3.1 });
+    const tm = terrainMat({ hmin: 0, hmax: 90, cstep: 4 });
+    const ter = buildTerrain({ w: 540, d: 400, nx: 300, nz: 222, h: hS, color: surfColor, mode: surfMode, field: surfField, mat: tm }); sc.add(ter);
+    const D = SITES.doline; tm.userData.U.uHoles.value[0].set(D.x, D.z, 3.3);
+    // 平原水面
+    const wp = new THREE.Mesh(new THREE.PlaneGeometry(260, 400), waterMat(0x3f8fa0)); wp.rotation.x = -Math.PI / 2; wp.position.set(140, 2.3, 0); addSkirt(sc, hS, -270, 270, -200, 200, -30); wp.userData.water = true; sc.add(wp);
+    // 落水洞井筒
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 40, 28, 4, true), new THREE.MeshStandardMaterial({ color: 0x3a3229, roughness: 1, side: THREE.BackSide }));
+    const dh = hS(D.x + 3.3, D.z); shaft.position.set(D.x, dh - 20, D.z); sc.add(shaft);
+    const disk = new THREE.Mesh(new THREE.CircleGeometry(3.3, 24), new THREE.MeshBasicMaterial({ color: 0x050403 })); disk.rotation.x = -Math.PI / 2; disk.position.set(D.x, dh - 39, D.z); sc.add(disk);
+    // 流入落水洞的小溪
+    { const pts = []; for (let i = 0; i <= 80; i++) { const t = i / 80; const x = lerp(-45, D.x - 2.6, t) + Math.sin(t * 7) * 6 * (1 - t), z = lerp(-180, D.z, t) + Math.cos(t * 5) * 5 * (1 - t); pts.push([x, z]); }
+      const P = [], I = []; pts.forEach(([x, z], i) => { const n = pts[Math.min(i + 1, pts.length - 1)], pr = pts[Math.max(i - 1, 0)]; let dx = n[0] - pr[0], dz = n[1] - pr[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const wd = 1.6 * (1 - i / pts.length * .5); const y1 = hS(x - dz * wd, z + dx * wd) + .35, y2 = hS(x + dz * wd, z - dx * wd) + .35; P.push(x - dz * wd, y1, z + dx * wd, x + dz * wd, y2, z - dx * wd); if (i) { const a = (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, waterMat(0x4a9fb0)); m.userData.water = true; sc.add(m); }
+    // 天坑・峽谷・天生橋
+    { const T = SITES.tk, wm = waterMat(0x3b8f8c, { op: .9 });
+      const pond = new THREE.Mesh(new THREE.CircleGeometry(T.R + 2, 48), wm); pond.rotation.x = -Math.PI / 2; pond.position.set(T.x, -3.6, T.z); pond.userData.water = true; sc.add(pond);
+      const gw = new THREE.Mesh(new THREE.PlaneGeometry(18, 42, 1, 1), wm); gw.rotation.x = -Math.PI / 2; gw.position.set(T.x, -3.6, -179); gw.userData.water = true; sc.add(gw);
+      const bz = SITES.bz, gx = gorgeX(bz), top = Math.max(hS(gx - 13, bz), hS(gx + 13, bz)) + .5;
+      const pts = [[-13, -9], [-6.5, -9]]; for (let i = 0; i <= 16; i++) { const a = Math.PI - i / 16 * Math.PI; pts.push([Math.cos(a) * 6.5 + (noise(i, 2) - .5), 4 + Math.sin(a) * 6 + (noise(i, 7) - .5) * 1.2]); }
+      pts.push([6.5, -9], [13, -9], [13, top], [-13, top]);
+      const bg = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))), { depth: 11, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1.2, bevelSegments: 2, steps: 3 });
+      bg.translate(gx, 0, bz - 5.5); bg.deleteAttribute('uv'); setModeAll(setColorAll(bg, [1, 1, 1]), 1);
+      const br = new THREE.Mesh(bg, terrainMat({ rock: 0xaaa597, rock2: 0x6e6a62, strataF: .8 })); br.castShadow = br.receiveShadow = true; sc.add(br);
+      sc.add(scatter({ geo: TREE_GEOS.shrub, count: 60, shadow: false, scale: [1.2, 2.2], tint: leafTint, seed: 71, sample: r => ({ x: gx + (r() - .5) * 22, y: top, z: bz + (r() - .5) * 10 }) }));
+      w.cams['天生橋'] = [[gx + .5, -.5, -199], [T.x, 2, T.z]];
+    }
+    // 石林
+    const pinMat = terrainMat({ rock: 0xb3afa6, rock2: 0x75716a, strataF: .9 });
+    const pg = [pinnacleGeo(1.3), pinnacleGeo(4.7), pinnacleGeo(8.1)];
+    pg.forEach((g, gi) => {
+      const F = SITES.forest; const im = scatter({ geo: g, mat: pinMat, count: 90, seed: 20 + gi, scale: [1, 1], sample: r => { const a = r() * TAU, d = Math.sqrt(r()) * F.r * .78; const x = F.x + Math.cos(a) * d, z = F.z + Math.sin(a) * d; const k = 1 - d / F.r * .6; return { x, y: hS(x, z) - 1, z, sx: 2.2 + r() * 2.8, sy: (8 + r() * 18) * k, k: 1 }; } });
+      sc.add(im);
+      const Lp = SITES.lapies; sc.add(scatter({ geo: g, mat: pinMat, count: 45, seed: 40 + gi, scale: [1, 1], sample: r => { const a = r() * TAU, d = Math.sqrt(r()) * Lp.r * .7; const x = Lp.x + Math.cos(a) * d, z = Lp.z + Math.sin(a) * d; return { x, y: hS(x, z) - .6, z, sx: 1 + r() * 1.4, sy: 1.6 + r() * 3.2 }; } }));
+    });
+    // 石灰華階地
+    buildTravertine(sc, SITES.trav, w);
+    // 植被
+    const T = SITES.trav, isBad = (x, z, y) => { if (x > T.x0 - 4 && x < T.x1 + 4 && z > T.z0 - 4 && z < T.z1 + 4 && travMask(x, z) > -6) return true; if (z > T.z1 - 4 && z < T.z1 + 40 && Math.abs(x - (T.x0 + T.x1) / 2) < 50) return true; if (Math.hypot(x - SITES.lapies.x, z - SITES.lapies.z) < SITES.lapies.r * .85) return true; if (Math.hypot(x - SITES.forest.x, z - SITES.forest.z) < 40) return true; if (Math.hypot(x - D.x, z - D.z) < D.r * 1.08) return true; if (Math.hypot(x - SITES.tk.x, z - SITES.tk.z) < SITES.tk.R - 3) return y < -2.8; return y < 3; };
+    const fieldy = (x, z, y) => { const pm = plainMask(x, z); return (pm > .6 && y < 6.2) || Math.hypot(x - SITES.polje.x, z - SITES.polje.z) < 36; };
+    const sv = (dens, fieldOK) => r => { const x = -268 + r() * 536, z = -198 + r() * 396, y = hS(x, z); if (isBad(x, z, y)) return null; if (normalY(hS, x, z) < .55) return null; if (fieldy(x, z, y) && r() > fieldOK) return null; if (fbm(x * .025 + 9, z * .025) < dens) return null; return { x, y, z }; };
+    const q = QUALITY === 2 ? 1 : .6;
+    sc.add(scatter({ geo: TREE_GEOS.broad, count: 5200 * q | 0, sample: sv(.3, .02), scale: [1.7, 3], tint: leafTint, seed: 31 }));
+    sc.add(scatter({ geo: TREE_GEOS.conifer, count: 1800 * q | 0, sample: sv(.42, .0), scale: [2, 3.2], tint: leafTint, seed: 32 }));
+    sc.add(scatter({ geo: TREE_GEOS.shrub, count: 11000 * q | 0, sample: sv(.18, .03), shadow: false, scale: [1.5, 3], tint: leafTint, seed: 33 }));
+    sc.add(scatter({ geo: TREE_GEOS.shrub, count: 5000 * q | 0, shadow: false, scale: [1.3, 2.4], tint: leafTint, seed: 35, sample: r => { const p = S_PEAKS[(r() * S_PEAKS.length) | 0], a = r() * TAU, d = Math.sqrt(r()) * p.r * 1.1; const x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, y = hS(x, z); if (y < 8 || normalY(hS, x, z) < .3) return null; return { x, y, z }; } }));
+    const gs = [SITES.lapies, SITES.forest, SITES.doline, SITES.polje, { x: -88, z: 150 }, SITES.lone, { x: 120, z: 40 }];
+    sc.add(scatter({ geo: TREE_GEOS.blade, mat: grassMat, count: 70000 * q | 0, shadow: false, scale: [1, 2], tint: grassTint, seed: 34, sample: r => { const s = gs[(r() * gs.length) | 0]; const a = r() * TAU, d = Math.sqrt(r()) * 62; const x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d; const y = hS(x, z); if (y < 3 || surfMode(x, y, z) === 1 || normalY(hS, x, z) < .7) return null; return { x, y: y + .1, z }; } }));
+    sc.add(scatter({ geo: TREE_GEOS.fern, mat: grassMat, count: 9000 * q | 0, shadow: false, scale: [1.2, 2.4], tint: grassTint, seed: 36, sample: r => { const x = -265 + r() * 530, z = -195 + r() * 390, y = hS(x, z); if (isBad(x, z, y) || normalY(hS, x, z) < .72 || fieldy(x, z, y)) return null; return { x, y: y + .05, z }; } }));
+    // 標籤
+    const L = (x, z, dy, t, d, s) => addLabel('surface', V(x, hS(x, z) + dy, z), t, d, s);
+    L(SITES.lapies.x, SITES.lapies.z, 8, '岩溝・石芽', '雨水沿岩面節理溶蝕出的溝槽為岩溝，溝間殘留的石脊、石柱為石芽。', ['s1', 's0']);
+    L(SITES.forest.x, SITES.forest.z, 30, '石林', '石芽繼續加深加高，成為密集林立的高大石柱群，如雲南石林。', ['s2', 's0']);
+    L(D.x, D.z, 8, '滲穴', '地表碗狀凹地，多由溶蝕或地下塌陷形成。', ['s3', 's0']);
+    L(D.x + 1, D.z, -8, '落水洞', '滲穴底部的垂直通道，地表水由此直接灌入地下河。', ['s3']);
+    L(SITES.polje.x, SITES.polje.z, 8, '窪盆', '四周被山地圍繞的封閉窪盆，底部平坦，可耕作，常有落水洞排水。', ['s4', 's0']);
+    L(120, 30, 0, '峰林', '基部分離、成群矗立於平原上的石灰岩山峰，如桂林山水。', ['s5', 's0']);
+    addLabel('surface', V(SITES.lone.x, 70, SITES.lone.z), '孤峰', '散立在溶蝕平原上的孤立山峰，是峰林進一步溶蝕的結果。', ['s5', 's0']);
+    addLabel('surface', V(-88, 46, 126), '石灰華階地', '富含碳酸氫鈣的泉水流出地表，CO₂ 逸出使碳酸鈣在池緣沉積，邊石壩逐漸加高，形成一階一階的階地。', ['s6', 's0']);
+    addLabel('surface', V(SITES.tk.x, 34, SITES.tk.z), '天坑', '地下溶洞頂部大規模崩塌形成的巨大塌陷坑，四壁陡直，例如重慶小寨天坑、廣西樂業天坑群。', ['s7', 's0']);
+    addLabel('surface', V(gorgeX(SITES.bz), hS(gorgeX(SITES.bz) + 14, SITES.bz) + 4, SITES.bz), '天生橋', '地下河洞頂崩塌後殘留的拱形岩體，橫跨峽谷，例如重慶武隆天生三橋。', ['s7', 's0']);
+    addLabel('surface', V(gorgeX(-195), 2, -195), '暗河峽谷', '洞頂整段崩塌後，地下河出露成為兩壁陡峭的峽谷。', ['s7']);
+    LABELS.forEach(l => { if (l.world === 'surface') l.cat = l.text === '石灰華階地' ? 'sd' : 'se'; });
+    addLabel('surface', V(riverX(-68), 5, -68), '地下河出露', '地下河從山腳流出，成為平原上的地表河。', ['s5']);
+  }
+});
+
+function travMask(x, z) { const T = SITES.trav, cx = (T.x0 + T.x1) / 2 + 6 * Math.sin((z - T.z0) * .05), hw = Math.min(38, 14 + (z - T.z0) * .36 + 5 * (noise(z * .07, 7) - .5) * 2); return Math.min(hw - Math.abs(x - cx), (z - T.z0 + 1) * 2, T.z1 - z); }
+function buildTravertine(sc, T, w) {
+  // 石灰華階地：以高度場模擬「坡面 → 池緣沉積 → 邊石壩加高 → 層層階地」，g 為沉積時間 0~1
+  const X0 = T.x0 - 1, X1 = T.x1 + 1, Z0 = T.z0 - 1, Z1 = T.z1 + 1, NX = 200, NZ = 172;
+  const dx = (X1 - X0) / NX, dz = (Z1 - Z0) / NZ, NV = (NX + 1) * (NZ + 1);
+  const base = z => 40 - (z - T.z0) * .33;
+  const rnd = mulberry32(5), D = 6.3, rows = Math.floor((T.z1 - T.z0 - 9) / D);
+  // 每一排邊石壩由數個向下坡凸出的弧形池緣組成
+  const RIMS = []; for (let k = 0; k < rows; k++) { const lobes = []; let x = X0 - rnd() * 6; while (x < X1 + 2) { const wd = 6 + rnd() * 7; lobes.push([x, wd, 2 + rnd() * 1.6]); x += wd; } RIMS.push({ z: T.z0 + 6 + k * D, lobes, ph: rnd() * 9 }); }
+  const rimZ = (k, x) => { const R = RIMS[k]; let b = 0; for (const [l0, wd, A] of R.lobes) if (x >= l0 && x < l0 + wd) { b = A * Math.pow(Math.sin(Math.PI * (x - l0) / wd), .6); break; } return R.z + b + (noise(x * .35, R.ph) - .5) * .9; };
+  // 預先計算每個頂點的位置屬性
+  const PX = new Float32Array(NV), PZ = new Float32Array(NV), K = new Int16Array(NV), DUP = new Float32Array(NV), DLIP = new Float32Array(NV), BR = new Float32Array(NV), BU = new Float32Array(NV), ENV = new Float32Array(NV), EDGE = new Float32Array(NV), HS = new Float32Array(NV), NZS = new Float32Array(NV);
+  for (let j = 0, i = 0; j <= NZ; j++) for (let ii = 0; ii <= NX; ii++, i++) {
+    const x = X0 + ii * dx, z = Z0 + j * dz; PX[i] = x; PZ[i] = z;
+    let k = 0; while (k < rows && rimZ(k, x) <= z) k++;
+    K[i] = k; const up = k > 0 ? rimZ(k - 1, x) : -1e9, lip = k < rows ? rimZ(k, x) : 1e9;
+    DUP[i] = z - up; DLIP[i] = lip - z; BR[i] = k < rows ? base(lip) : base(z); BU[i] = k > 0 ? base(up) : 0;
+    const md = travMask(x, z); ENV[i] = sstep(0, 7, md);
+    EDGE[i] = clamp(md / 2.5, 0, 1); HS[i] = hS(x, z); NZS[i] = noise(x * 1.7, 3.1);
+  }
+  const idx = []; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const mk = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NV * 3), 3)); g.setIndex(idx); return g; };
+  const rg = mk(), wg = mk();
+  rg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NV * 3), 3)); setModeAll(rg, 1);
+  wg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NV * 4), 4)); wg.setAttribute('aFlow', new THREE.BufferAttribute(new Float32Array(NV), 1));
+  const tmat = terrainMat({ rock: 0xffffff, rock2: 0xe4ddd0, strata: .1, strataF: 2.4, texS: .22, bump: .9, rough: .55, tint: 1 });
+  const rock = new THREE.Mesh(rg, tmat); rock.castShadow = rock.receiveShadow = true; sc.add(rock);
+  const wm = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, roughness: .06, metalness: .05, envMapIntensity: 1.3, depthWrite: false });
+  wm.onBeforeCompile = sh => {
+    sh.uniforms.uTime = G.uTime;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFlow; varying float vFlow; varying vec3 vWP;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvFlow = aFlow; vWP = (modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uTime; varying float vFlow; varying vec3 vWP;
+vec3 kP(vec3 p, vec3 n, vec2 dh){ vec3 sx=normalize(dFdx(p)), sy=normalize(dFdy(p)); vec3 r1=cross(sy,n), r2=cross(n,sx); float det=dot(sx,r1); vec3 g=sign(det)*(dh.x*r1+dh.y*r2); return normalize(abs(det)*n-g); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+float sp = 2.5 + vFlow * 9.;
+float w1 = sin(vWP.z * 2.6 - uTime * sp + sin(vWP.x * 1.3) * 2.2 + sin(vWP.x * 4.1) * .6);
+float w2 = sin(vWP.z * 5.3 - uTime * sp * 1.4 + sin(vWP.x * 2.3 + 1.) * 2.);
+float st = smoothstep(.35, 1., w1 * .6 + w2 * .4) * clamp(vFlow * 1.6, 0., 1.);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.97, 1., 1.), st * .85);
+diffuseColor.a = clamp(diffuseColor.a + st * .55, 0., .97);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+float wh = sin(vWP.x * 1.4 + uTime * 1.3) * .5 + sin(vWP.z * 1.9 - uTime * (1.5 + vFlow * 8.) + vWP.x * .5) * .5;
+normal = kP(-vViewPosition, normal, vec2(dFdx(wh), dFdy(wh)) * (.25 + vFlow * .5));`);
+  };
+  const water = new THREE.Mesh(wg, wm); water.renderOrder = 2; water.userData.water = true; sc.add(water);
+  const H = new Float32Array(NV), W = new Float32Array(NV);
+  const cBrown = [.5, .38, .25], cWhite = [1, .995, .975], cCliff = [.97, .9, .78], cPool = [.93, .98, 1];
+  w.setTrav = g => {
+    w.travG = g; const cov = sstep(0, .4, g);
+    for (let i = 0; i < NV; i++) {
+      const k = K[i], z = PZ[i], b = base(z), env = ENV[i];
+      const gk = Math.pow(sstep(0, 1, (g - (k / rows) * .25) / .75), .75), gu = k > 0 ? Math.pow(sstep(0, 1, (g - ((k - 1) / rows) * .25) / .75), .75) : 0;
+      const Pk = BR[i] + 3 * env * gk, Pu = BU[i] + 3 * env * gu, depth = 1.6 * env * gk;
+      let h = b, wl = -1e9, cliff = 0;
+      if (k === 0) h = b;
+      else {
+        const cw = .7 + .5 * NZS[i], d = DUP[i];
+        const pool = k < rows ? Math.max(b, Pk - depth) : b;
+        if (d < cw) { const t = d / cw; cliff = 1 - t; h = lerp(Pu, pool, t * t * (3 - 2 * t)) - (1 - t) * t * .5 * gu * (NZS[i] - .3); }
+        else { h = pool; if (k < rows) wl = Pk - .1; }
+        if (k < rows) { const dl = DLIP[i]; if (dl < 1.4) h = Math.max(h, Pk - Math.min(depth, .55 * dl * dl)); }
+      }
+      const e = EDGE[i]; h = lerp(HS[i] - .3, h, e); H[i] = h;
+      W[i] = e < 1 ? lerp(HS[i] - .6, h + .06, e) : Math.max(h + .06, wl);
+      // 顏色：未沉積時是土黃色坡面，沉積後覆上白色碳酸鈣
+      const n2 = noise(PX[i] * .6, z * .6);
+      let c = cliff > 0 ? cCliff : (W[i] - h > .2 ? cPool : cWhite);
+      const col = rg.attributes.color.array, o = i * 3, wt = cov * (.85 + .15 * n2);
+      col[o] = lerp(cBrown[0], c[0], wt); col[o + 1] = lerp(cBrown[1], c[1], wt); col[o + 2] = lerp(cBrown[2], c[2], wt);
+    }
+    const rp = rg.attributes.position.array, wp = wg.attributes.position.array, wc = wg.attributes.color.array, fl = wg.attributes.aFlow.array;
+    for (let j = 0, i = 0; j <= NZ; j++) for (let ii = 0; ii <= NX; ii++, i++) {
+      rp[i * 3] = wp[i * 3] = PX[i]; rp[i * 3 + 2] = wp[i * 3 + 2] = PZ[i]; rp[i * 3 + 1] = H[i]; wp[i * 3 + 1] = W[i];
+      const a = j > 0 ? W[i - NX - 1] : W[i], bq = j < NZ ? W[i + NX + 1] : W[i], s = Math.max(0, (a - bq) / (2 * dz));
+      const dep = W[i] - H[i]; fl[i] = clamp(s * 1.25, .06, 1);
+      const deep = sstep(.04, .7, dep);
+      wc[i * 4] = lerp(.62, .2, deep); wc[i * 4 + 1] = lerp(.86, .74, deep); wc[i * 4 + 2] = lerp(.95, .86, deep); wc[i * 4 + 3] = EDGE[i] < .05 ? 0 : lerp(.34, .92, deep);
+    }
+    rg.attributes.position.needsUpdate = rg.attributes.color.needsUpdate = true; wg.attributes.position.needsUpdate = wg.attributes.color.needsUpdate = wg.attributes.aFlow.needsUpdate = true;
+    rg.computeVertexNormals(); wg.computeVertexNormals(); rg.computeBoundingSphere(); wg.computeBoundingSphere();
+  };
+  w.setTrav(1);
+  // 泉水出露點與沿坡流動的水流粒子
+  const SPX = (T.x0 + T.x1) / 2 + 6 * Math.sin(.05), NP = 700, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3), ps = new Float32Array(NP);
+  pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3)); pg.setAttribute('size', new THREE.BufferAttribute(ps, 1));
+  const pts = new THREE.Points(pg, pointsMat()); pts.frustumCulled = false; pts.userData.water = true; sc.add(pts);
+  const P = []; const spawn = (p, z) => { p.x = SPX + (Math.random() - .5) * 10; p.z = z ?? T.z0 + Math.random() * 2; p.vx = (Math.random() - .5) * 3; };
+  for (let i = 0; i < NP; i++) { const p = {}; spawn(p); for (let n = 0; n < 30; n++) { const x = X0 + Math.random() * (X1 - X0), z = T.z0 + Math.random() * (T.z1 - T.z0); if (travMask(x, z) > 2) { p.x = x; p.z = z; break; } } P.push(p); }
+  const wAt = (x, z) => { const i = clamp(Math.round((x - X0) / dx), 0, NX), j = clamp(Math.round((z - Z0) / dz), 0, NZ), n = j * (NX + 1) + i; return n; };
+  const prevU = w.update;
+  w.update = (dt, t) => {
+    prevU && prevU(dt, t);
+    if (UI.world !== w || !pts.visible) return;
+    for (let i = 0; i < NP; i++) {
+      const p = P[i], n = wAt(p.x, p.z), f = wg.attributes.aFlow.array[n];
+      p.z += (1.2 + f * 14) * dt; p.x += p.vx * dt * (.4 + f); p.vx += (Math.random() - .5) * 6 * dt; p.vx *= .98;
+      if (p.z > T.z1 - 1 || travMask(p.x, p.z) < 1) spawn(p);
+      const m = wAt(p.x, p.z); pp[i * 3] = p.x; pp[i * 3 + 1] = W[m] + .12; pp[i * 3 + 2] = p.z;
+      const fm = wg.attributes.aFlow.array[m]; pc[i * 3] = .9; pc[i * 3 + 1] = .98; pc[i * 3 + 2] = 1; ps[i] = .25 + fm * .35;
+    }
+    pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = pg.attributes.size.needsUpdate = true;
+  };
+  // 泉口
+  const sy = base(T.z0) + .2, src = new THREE.Mesh(new THREE.CircleGeometry(3.2, 32), new THREE.MeshStandardMaterial({ color: 0x7fd6e0, roughness: .05, transparent: true, opacity: .85 }));
+  src.rotation.x = -Math.PI / 2; src.position.set(SPX, sy, T.z0 + 1.5); src.userData.water = true; sc.add(src);
+}
+
+/* ================= 世界三：溶洞內部 ================= */
+const CV = { rx: 95, rz: 60 };
+const cq = (x, z) => (x / CV.rx) ** 2 + (z / CV.rz) ** 2;
+function cCeil(x, z) { const s = Math.sqrt(Math.max(0, 1 - cq(x, z))); return -8 + 38 * Math.pow(s, .7) + (fbm(x * .05, z * .05) - .5) * 9 * s; }
+function cFloor(x, z) { const s = Math.sqrt(Math.max(0, 1 - cq(x, z))); let f = -8 - 6.5 * Math.pow(s, .5) + (fbm(x * .04 + 7, z * .04) - .5) * 3 * s; return f; }
+/* 把鏡頭與注視點限制在洞穴內部 */
+function caveContain(p, m = 2.5) { const q = cq(p.x, p.z), lim = .6; if (q > lim) { const k = Math.sqrt(lim / q); p.x *= k; p.z *= k; } const f = cFloor(p.x, p.z) + m, c = cCeil(p.x, p.z) - m; p.y = c < f ? (f + c) / 2 : clamp(p.y, f, c); return p; }
+const POOL_Y = -15.2;
+
+defWorld('cave', {
+  cams: { 洞內: [[-62, -2, 28], [0, -4, 0]], 近看: [[-14, -6, 2], [6, -2, -14]], 仰視: [[-20, -12, 10], [0, 14, -4]], 全景: [[-66, 4, 6], [20, -4, 0]] },
+  contain: (cam, tgt) => { caveContain(cam); caveContain(tgt, 1); },
+  inside: true,
+  build(w) {
+    const sc = w.scene; sc.background = col(0x0d0805); sc.fog = new THREE.Fog(0x140c06, 50, 230);
+    sc.add(new THREE.HemisphereLight(0x9a6a40, 0x1c120b, .45));
+    const rm = terrainMat({ side: THREE.DoubleSide, rock: 0xc78a55, rock2: 0x6e4227, strataF: .45, texS: .07, bump: 2.8, env: 0 });
+    const fm = terrainMat({ side: THREE.DoubleSide, rock: 0xa77548, rock2: 0x5a3a22, strataF: .5, sa: .5, sb: .8, env: 0 });
+    const ce = buildTerrain({ w: 196, d: 126, nx: 170, nz: 110, h: (x, z) => cCeil(x, z), color: () => [1, 1, 1], mode: () => 1, mat: rm }); ce.castShadow = false; sc.add(ce);
+    const fl = buildTerrain({ w: 196, d: 126, nx: 170, nz: 110, h: (x, z) => Math.min(cFloor(x, z), cCeil(x, z) - .05), color: (x, y, z) => mixc(C(0x7a4e2e), C(0xc08b52), fbm(x * .06, z * .06)), mode: () => 2, mat: fm }); fl.castShadow = false; sc.add(fl);
+    // 鐘乳石、石筍、石柱（多種擬真造型）
+    const r = mulberry32(17), S = [];
+    const tryAdd = (type) => { for (let n = 0; n < 50; n++) { const x = (r() * 2 - 1) * CV.rx * .9, z = (r() * 2 - 1) * CV.rz * .9; if (cq(x, z) > .8) continue; const c = cCeil(x, z), f = cFloor(x, z); if (type !== 'T' && f < POOL_Y + .3) continue; const gap = c - f; if (gap < 6) continue; return { x, z, c: c + .8, f: f - .4, gap }; } return null; };
+    // 主鐘乳石（成簇）
+    for (let i = 0; i < 170; i++) { const p = tryAdd('T'); if (!p) continue; S.push(Object.assign(p, { t: 'T', L: p.gap * (.1 + Math.pow(r(), 1.6) * .4), r: .6 + r() * 1.5 }));
+      const nb = (r() * 4) | 0; for (let k = 0; k < nb; k++) { const a = r() * TAU, d = 1.5 + r() * 3.5, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (cq(x, z) > .8) continue; const c = cCeil(x, z), gap = c - cFloor(x, z); if (gap < 6) continue; S.push({ x, z, c: c + .8, f: cFloor(x, z) - .4, gap, t: 'T', L: gap * (.05 + r() * .22), r: .3 + r() * .8 }); } }
+    // 鵝管（細長小鐘乳石）
+    for (let i = 0; i < 120; i++) { const p = tryAdd('T'); if (p) S.push(Object.assign(p, { t: 'T', L: 1 + r() * 3.5, r: .12 + r() * .18 })); }
+    for (let i = 0; i < 230; i++) { const p = tryAdd('M'); if (p && Math.hypot(p.x + 62, p.z - 28) > 20 && Math.hypot(p.x + 14, p.z - 2) > 9) S.push(Object.assign(p, { t: 'M', H: p.gap * (.05 + Math.pow(r(), 1.8) * .24), r: 1.4 + r() * 2.8 })); }
+    w.cols = []; for (let i = 0; i < 18; i++) { const p = tryAdd('C'); if (p && p.gap < 30 && Math.hypot(p.x + 62, p.z - 28) > 16) { const rr = 1.8 + r() * 2.2; S.push(Object.assign({}, p, { t: 'T', L: p.gap * .68 + 1, r: rr, col: true })); S.push(Object.assign({}, p, { t: 'M', H: p.gap * .58 + 1, r: rr * 1.5, col: true })); w.cols.push(p); } }
+    // 石幔：沿洞頂裂隙排成一列、彼此相連的鐘乳石簾
+    [[-40, -30, .5], [30, -40, -.4], [-70, 12, 1.4], [60, -20, -1.1], [-10, -45, .1], [72, 8, 1.9], [-48, 34, 2.4]].forEach(([x0, z0, ry], k) => {
+      const n = 26 + (k % 3) * 6, ca = Math.cos(ry), sa = Math.sin(ry);
+      for (let i = 0; i < n; i++) { const u = i / (n - 1), d = (u - .5) * n * .62, off = Math.sin(u * 7 + k) * 1.2; const x = x0 + ca * d - sa * off, z = z0 + sa * d + ca * off; if (cq(x, z) > .8) continue;
+        const c = cCeil(x, z), gap = c - cFloor(x, z); if (gap < 8) continue; const env = Math.sin(u * Math.PI) * (.75 + .25 * Math.sin(u * 17 + k)); S.push({ x, z, c: c + .8, f: cFloor(x, z), gap, t: 'T', L: Math.max(.8, gap * .3 * env + r() * 1.2), r: .45 + r() * .3, cur: true }); }
+    });
+    S.forEach(s => { s.v = (r() * 3) | 0; s.ry = r() * TAU; s.cc = SPELEO_COLS[(r() * SPELEO_COLS.length) | 0].clone().multiplyScalar(.85 + r() * .3); });
+    const groups = [];
+    ['T', 'M'].forEach(t => { for (let v = 0; v < 3; v++) { const L = S.filter(s => s.t === t && s.v === v); if (!L.length) continue; const im = new THREE.InstancedMesh(SPELEO[t][v], speleoMat, L.length); L.forEach((s, i) => { s.i = i; s.im = im; im.setColorAt(i, s.cc); }); im.castShadow = true; im.receiveShadow = false; sc.add(im); groups.push(im); } });
+    w.growth = 1;
+    w.setGrowth = g => { w.growth = g; S.forEach(s => { _q.setFromAxisAngle(_p.set(0, 1, 0), s.ry); if (s.t === 'T') { _m.compose(_p.set(s.x, s.c, s.z), _q, _s.set(s.r * (.35 + .65 * g), Math.max(.05, s.L * g), s.r * (.35 + .65 * g))); } else { _m.compose(_p.set(s.x, s.f, s.z), _q, _s.set(s.r * (.4 + .6 * g), Math.max(.05, s.H * g), s.r * (.4 + .6 * g))); } s.im.setMatrixAt(s.i, _m); }); groups.forEach(m => m.instanceMatrix.needsUpdate = true); };
+    w.setGrowth(1);
+    // 洞內燈光（暖色導覽燈）
+    [[-30, 6, 10, 0xffb060, 2600], [30, 4, -10, 0xffc27a, 1800], [20, -6, 25, 0xfff0d8, 900], [-55, -2, -20, 0xffd59a, 1600]].forEach(([x, y, z, c, i]) => { const l = new THREE.PointLight(c, i, 160, 2); l.position.set(x, y, z); sc.add(l); });
+    const sp = new THREE.SpotLight(0xffe2b8, 3000, 200, .6, .6, 2); sp.position.set(-40, 20, 30); sp.target.position.set(10, -10, 0); sp.castShadow = true; sp.shadow.mapSize.set(2048, 2048); sp.shadow.bias = -.0015; sp.shadow.normalBias = .4; sc.add(sp, sp.target);
+    // 步道地燈
+    const lampG = new THREE.CylinderGeometry(.35, .45, .5, 10), lampM = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, emissive: 0xffb050, emissiveIntensity: 3 });
+    [[-26, 22], [-18, 34], [-4, 36], [14, 38], [34, 34], [50, 22]].forEach(([x, z], k) => { const y = Math.max(cFloor(x, z), POOL_Y + .1) + .25; const lm = new THREE.Mesh(lampG, lampM); lm.position.set(x, y, z); sc.add(lm); if (k % 2 === 0) { const l = new THREE.PointLight(0xffa040, 420, 34, 2); l.position.set(x, y + 1.2, z); sc.add(l); } });
+    // 滴水
+    const ND = 60, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3), dc = new Float32Array(ND * 3), ds = new Float32Array(ND);
+    dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('color', new THREE.BufferAttribute(dc, 3)); dg.setAttribute('size', new THREE.BufferAttribute(ds, 1));
+    const dpts = new THREE.Points(dg, pointsMat()); dpts.frustumCulled = false; sc.add(dpts);
+    const drops = []; const tips = S.filter(s => s.t === 'T' && s.L > 2.5 && !s.cur);
+    for (let i = 0; i < ND; i++) { const s = tips[(r() * tips.length) | 0]; drops.push({ s, y: 0, v: 0, w: r() * 3 }); }
+    w.update = (dt) => {
+      drops.forEach((d, i) => {
+        const s = d.s, top = s.c - s.L * w.growth, bot = s.f + 0.3;
+        if (d.w > 0) { d.w -= dt; d.y = top; d.v = 0; } else { d.v += 30 * dt; d.y -= d.v * dt; if (d.y < bot) { d.w = .5 + Math.random() * 2.5; } }
+        dp[i * 3] = s.x; dp[i * 3 + 1] = d.y; dp[i * 3 + 2] = s.z; dc[i * 3] = .8; dc[i * 3 + 1] = .92; dc[i * 3 + 2] = 1; ds[i] = .6;
+      });
+      dg.attributes.position.needsUpdate = true; dg.attributes.color.needsUpdate = true; dg.attributes.size.needsUpdate = true;
+    };
+    const big = tips.reduce((m, s) => s.L > m.L && !s.col ? s : m, tips[0]);
+    const bigM = S.filter(s => s.t === 'M' && !s.col).reduce((m, s) => s.H > m.H ? s : m);
+    const c0 = w.cols.reduce((m, c) => (!m || Math.hypot(c.x + 40, c.z - 20) < Math.hypot(m.x + 40, m.z - 20)) ? c : m, null);
+    if (c0) { const my = (c0.c + c0.f) / 2, dx = -c0.x, dz = -c0.z, l = Math.hypot(dx, dz) || 1; const nx = dx / l, nz = dz / l; w.cams['近看'] = [[c0.x + nx * 34 - nz * 30, my + 4, c0.z + nz * 34 + nx * 30], [c0.x + nx * 6, my - 1, c0.z + nz * 6]]; const ul = new THREE.PointLight(0xffb868, 900, 45, 2); ul.position.set(c0.x + nx * 7 - nz * 4, c0.f + 2, c0.z + nz * 7 + nx * 4); sc.add(ul); const lm = new THREE.Mesh(new THREE.CylinderGeometry(.35, .45, .5, 10), new THREE.MeshStandardMaterial({ color: 0x2a1a0c, emissive: 0xffb050, emissiveIntensity: 3 })); lm.position.set(ul.position.x, cFloor(ul.position.x, ul.position.z) + .25, ul.position.z); sc.add(lm); }
+    addLabel('cave', V(big.x, big.c - big.L * .6, big.z), '鐘乳石（自上而下）', '含碳酸氫鈣的水由洞頂滲出，CO₂ 逸出後碳酸鈣在滴水處沉積，逐漸向下增長。', ['u2', 'u3']);
+    addLabel('cave', V(bigM.x, bigM.f + bigM.H * .7, bigM.z), '石筍（自下而上）', '水滴落到洞底後繼續析出碳酸鈣，由下往上堆積成筍狀。', ['u2', 'u3']);
+    if (c0) addLabel('cave', V(c0.x, (c0.c + c0.f) / 2, c0.z), '石柱（上下相連）', '鐘乳石與石筍持續生長，最後上下相接即成石柱。', ['u2', 'u3']);
+    Object.values(w.cams).forEach(([cp, tp]) => { const a = caveContain(V(...cp)), b = caveContain(V(...tp), 1); cp.splice(0, 3, a.x, a.y, a.z); tp.splice(0, 3, b.x, b.y, b.z); });
+    addLabel('cave', V(-40, cCeil(-40, -30) - 12, -30), '石幔（石簾）', '水沿洞壁或洞頂裂隙呈片狀流下，沉積成薄片狀的帷幕。', ['u2']);
+  }
+});
+
+/* ================= 世界四：演化（時間軸） ================= */
+const EK = [
+  { B: 60, D: 0, Rd: .25, G: .4, A: 0, R: .45, t: .3, T: 0, L: 2 },
+  { B: 60, D: 16, Rd: .32, G: 2.8, A: 2, R: .5, t: .3, T: 0, L: 2 },
+  { B: 32, D: 14, Rd: .34, G: .8, A: 22, R: .5, t: .35, T: 0, L: 2 },
+  { B: 0, D: 0, Rd: .3, G: 0, A: 46, R: .34, t: .85, T: 0, L: 5 },
+  { B: 0, D: 0, Rd: .3, G: 0, A: 42, R: .32, t: .8, T: .76, L: 4 },
+  { B: 0, D: 0, Rd: .3, G: 0, A: 13, R: .46, t: 0, T: .76, L: 3 },
+];
+const STAGES = ['石灰岩高原', '岩溝・滲穴', '窪盆擴大', '峰林・平原', '孤峰', '殘丘'];
+function evParams(s) { const i = Math.min(4, Math.floor(s)), f = s - i, a = EK[i], b = EK[i + 1], o = { s }; for (const k in a) o[k] = lerp(a[k], b[k], f); return o; }
+const SP = 30;
+function peakAt(i, j) { return { x: (i + .5 + (hash2(i, j) - .5) * .6) * SP, z: (j + .5 + (hash2(j + 3, i - 5) - .5) * .6) * SP, k: hash2(i * 3.1 + 1, j * 1.7 - 2), a: .78 + .27 * hash2(i + 11, j - 7) }; }
+function depAt(i, j) { return { x: (i + (hash2(i + 5, j) - .5) * .4) * SP, z: (j + (hash2(j, i + 9) - .5) * .4) * SP }; }
+const towerS = u => 1 - Math.pow(u, 3), bellS = u => { const t = 1 - u; return t * t * (3 - 2 * t); };
+function hE(x, z, P, o = EVO) {
+  const X = x + o.ox, Z = z + o.oz, gx = Math.floor(X / SP), gz = Math.floor(Z / SP);
+  let d1 = 1e9, kk = 0, amp = 1, dd = 1e9;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    const p = peakAt(gx + i, gz + j), d = Math.hypot(X - p.x, Z - p.z); if (d < d1) { d1 = d; kk = p.k; amp = p.a; }
+    const q = depAt(gx + i + (i >= 0 ? 1 : 0), gz + j + (j >= 0 ? 1 : 0)), e = Math.hypot(X - q.x, Z - q.z); if (e < dd) dd = e;
+  }
+  const W = d1 / SP, Wd = dd / SP;
+  const L = P.L + (fbm(X * .03, Z * .03) - .5) * 1.2;
+  const gro = P.G * Math.pow(1 - Math.abs(Math.sin(X * .32 + Z * .12 + 3 * noise(X * .03, Z * .03))), 4);
+  const base = Math.max(L, P.B + (fbm(X * .02, Z * .02) - .5) * 3 - P.D * (1 - sstep(0, P.Rd, Wd)) - gro);
+  const surv = P.T > 0 ? lerp(.08, 1, sstep(P.T - .05, P.T + .05, kk)) : 1;
+  const u = W / P.R, shp = u < 1 ? lerp(bellS(u), towerS(u), P.t) : 0;
+  let h = base + P.A * amp * surv * shp * (.9 + .2 * fbm(X * .07, Z * .07, 3));
+  const wr = sstep(2.6, 3.2, P.s);
+  if (wr > 0) { const rd = Math.abs(x - (o.rx + 50 * Math.sin(z * .013) + 14 * Math.sin(z * .04))); if (rd < 9 && h < L + 3) h = lerp(h, L - 2.2, wr * (1 - sstep(5, 9, rd))); }
+  return h;
+}
+const EVO = { ox: 0, oz: 0, rx: 20 };
+function evColor(x, y, z, ny, P, o = EVO) {
+  const g = fbm((x + o.ox) * .04, (z + o.oz) * .04);
+  let c = mixc(C(0x4a9a26), C(0x86c23c), g);
+  if (P.s < 1.5) c = mixc(c, C(0x9db458), .35 * (1.5 - P.s));
+  const L = P.L + (fbm((x + o.ox) * .03, (z + o.oz) * .03) - .5) * 1.2;
+  if (P.s > 2.6 && y < L + 1.3) c = mixc(c, fieldColor(x + o.ox, z + o.oz), sstep(2.6, 3.1, P.s));
+  if (y > L + 8 && P.s > 2.6) c = mixc(C(0x368826), C(0x5cac32), g);
+  return c;
+}
+
+defWorld('evo', {
+  ground: (x, z) => hE(x, z, WORLDS.evo.P),
+  cams: { 斜視: [[0, 190, 260], [0, 10, 0]], 俯視: [[0, 380, 10], [0, 0, 0]], 正面: [[0, 50, 280], [0, 20, 0]], 近看: [[40, 80, 110], [20, 20, 10]] },
+  build(w) {
+    const sc = w.scene; makeSky(sc, 0x6aa3d6, 0xe6eef0, 0xc9d6c4, 380, 1500); sc.environment = envFromSky(0x6aa3d6, 0xe6eef0, 0x8a9878);
+    w.L = addLights(sc, { ext: 230, pos: [180, 260, 120] });
+    const tm = terrainMat({ hmin: 0, hmax: 66, cstep: 3 });
+    const N = QUALITY === 2 ? 190 : 140, g = new THREE.PlaneGeometry(320, 320, N, N); g.rotateX(-Math.PI / 2);
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+    const mesh = new THREE.Mesh(g, tm); mesh.receiveShadow = mesh.castShadow = true; sc.add(mesh);
+    const wp = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), waterMat(0x3f8fa0)); wp.rotation.x = -Math.PI / 2; wp.userData.water = true; sc.add(wp);
+    // 剖面線
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(161 * 3), 3));
+    const line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xd8432b, depthTest: false })); line.renderOrder = 5; sc.add(line);
+    // 植被候選點
+    const r = mulberry32(55), cand = [];
+    const mk = (geo, n, sc0, sc1) => { const im = new THREE.InstancedMesh(geo, vegMats(geo), n); im.castShadow = geo !== TREE_GEOS.shrub; im.receiveShadow = true; const arr = []; for (let i = 0; i < n; i++) { arr.push({ x: (r() - .5) * 316, z: (r() - .5) * 316, s: lerp(sc0, sc1, r()), ry: r() * TAU, p: r() }); im.setColorAt(i, _c.setRGB(...leafTint(r))); } im.userData.vegetation = true; sc.add(im); cand.push({ im, arr }); };
+    const q = QUALITY === 2 ? 1 : .6;
+    mk(TREE_GEOS.shrub, 7000 * q | 0, 1.8, 3.2); mk(TREE_GEOS.broad, 2600 * q | 0, 1.8, 3); mk(TREE_GEOS.conifer, 900 * q | 0, 1.8, 2.8);
+    w.s = 2; w.P = evParams(2);
+    w.apply = (s) => {
+      const P = evParams(s); w.s = s; w.P = P; const p = g.attributes.position, cA = g.attributes.color;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, hE(x, z, P)); }
+      g.computeVertexNormals(); const nr = g.attributes.normal;
+      for (let i = 0; i < p.count; i++) { const c = evColor(p.getX(i), p.getY(i), p.getZ(i), nr.getY(i), P); cA.setXYZ(i, c[0], c[1], c[2]); }
+      p.needsUpdate = cA.needsUpdate = true; g.computeBoundingSphere();
+      wp.position.y = P.L - .9; wp.visible = s > 2.55 && UI.water;
+      const lp = lg.attributes.position; let mx = 0;
+      w.prof = []; for (let i = 0; i <= 160; i++) { const x = -150 + i * 300 / 160, y = hE(x, 0, P); mx = Math.max(mx, y); w.prof.push(y); lp.setXYZ(i, x, y + .8, 0); }
+      lp.needsUpdate = true; w.maxH = mx;
+      const hf = (x, z) => hE(x, z, P), hide = UI.contour;
+      cand.forEach(({ im, arr }) => { arr.forEach((t, i) => { const y = hf(t.x, t.z), ny = normalY(hf, t.x, t.z, 1.2); const ok = !hide && ny > .6 && (y > P.L + 1.8 || t.p < .05) && (P.s > .4 || t.p < .5); _m.compose(_p.set(t.x, y - .2, t.z), _q.setFromEuler(_e.set(0, t.ry, 0)), ok ? _s.set(t.s, t.s, t.s) : _s.set(0, 0, 0)); im.setMatrixAt(i, _m); }); im.instanceMatrix.needsUpdate = true; });
+      line.visible = UI.labels;
+      if (w.onApply) w.onApply();
+    };
+    w.apply(2);
+    addLabel('evo', V(0, 0, 0), '', '', ['e1', 'e2', 'e3'], 'stage');
+  }
+});
+
+/* ================= 世界五：人與石灰岩地形 ================= */
+const HU = { ox: 777, oz: 333, rx: 105 };
+const P2h = evParams(2), P3h = Object.assign(evParams(3), { A: 36, R: .3 });
+const DISH = { x: -120, z: -30, R: 48, r: 36, cy: 0 };
+DISH.cy = 34 + Math.sqrt(DISH.R ** 2 - DISH.r ** 2);
+const DES = { x: -125, z: 105, r: 58 };
+function hH(x, z) {
+  const m = sstep(-60, -10, x);
+  let h = m < 1 ? hE(x, z, P2h, { ox: 131, oz: 57, rx: -999 }) : 0;
+  if (m > 0) h = lerp(h, hE(x, z, P3h, HU), m);
+  const d = Math.hypot(x - DISH.x, z - DISH.z);
+  if (d < 52) { const by = DISH.cy - Math.sqrt(Math.max(0, DISH.R ** 2 - Math.min(d, DISH.R - .01) ** 2)) - 1.2; h = lerp(by, Math.max(h, 34), sstep(DISH.r, 50, d)); }
+  return h;
+}
+function huColor(x, y, z, ny) { const m = sstep(-60, -10, x); return m < .5 ? evColor(x, y, z, ny, P2h, { ox: 131, oz: 57 }) : evColor(x, y, z, ny, P3h, HU); }
+const RAIL = { y: 12 };
+function railPt(t) { return V(lerp(-20, 205, t), RAIL.y, lerp(150, -150, t) + 26 * Math.sin(t * 3.2)); }
+
+defWorld('human', {
+  ground: (x, z) => hH(x, z),
+  cams: { 斜視: [[40, 220, 330], [20, 10, 0]], 俯視: [[0, 460, 20], [0, 0, 0]], 正面: [[0, 70, 330], [0, 20, 0]], 近看: [[-120, 110, 60], [-120, 25, -30]] },
+  build(w) {
+    const sc = w.scene; makeSky(sc, 0x6aa3d6, 0xe6eef0, 0xc9d6c4, 420, 1700); sc.environment = envFromSky(0x6aa3d6, 0xe6eef0, 0x8a9878);
+    w.L = addLights(sc, { ext: 280, pos: [180, 280, 140] });
+    const tm = terrainMat({ hmin: 0, hmax: 70, cstep: 3 }); w.tm = tm;
+    tm.userData.U.uBareR.value.set(DES.x, DES.z, DES.r);
+    const ter = buildTerrain({ w: 440, d: 340, nx: 260, nz: 200, h: hH, color: huColor, mat: tm }); sc.add(ter);
+    const wp = new THREE.Mesh(new THREE.PlaneGeometry(250, 340), waterMat(0x3f8fa0)); wp.rotation.x = -Math.PI / 2; wp.position.set(95, P3h.L - .9, 0); addSkirt(sc, hH, -220, 220, -170, 170, -30); wp.userData.water = true; sc.add(wp);
+    // 電波望遠鏡
+    const th = Math.asin(DISH.r / (DISH.R - .4));
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(DISH.R - .4, 128, 24, 0, TAU, Math.PI - th, th), new THREE.MeshStandardMaterial({ color: 0xdfe6ec, metalness: .55, roughness: .32, side: THREE.DoubleSide, envMapIntensity: 1 }));
+    dish.position.set(DISH.x, DISH.cy, DISH.z); dish.receiveShadow = true; sc.add(dish);
+    const wire = new THREE.Mesh(new THREE.SphereGeometry(DISH.R - .55, 48, 8, 0, TAU, Math.PI - th, th), new THREE.MeshBasicMaterial({ color: 0x8995a0, wireframe: true, transparent: true, opacity: .55 })); wire.position.copy(dish.position); sc.add(wire);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(DISH.r + .2, .7, 8, 96), new THREE.MeshStandardMaterial({ color: 0xbfc7cf, metalness: .6, roughness: .4 })); rim.rotation.x = Math.PI / 2; rim.position.set(DISH.x, 34.2, DISH.z); sc.add(rim);
+    const cab = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3.2, 3, 12), new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: .4, roughness: .4 })); cab.position.set(DISH.x, 66, DISH.z); cab.castShadow = true; sc.add(cab);
+    const cl = [];
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3, x = DISH.x + Math.cos(a) * 46, z = DISH.z + Math.sin(a) * 46, y0 = hH(x, z); const tw = new THREE.Mesh(new THREE.CylinderGeometry(.6, 1.1, 92 - y0, 6), new THREE.MeshStandardMaterial({ color: 0xd9dde1, metalness: .4, roughness: .5 })); tw.position.set(x, (92 + y0) / 2, z); tw.castShadow = true; sc.add(tw); cl.push(x, 92, z, DISH.x, 67, DISH.z); }
+    const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cl, 3)); sc.add(new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0x2a3036 })));
+    // 鐵路：橋隧相連
+    const deck = [], piers = [], portals = []; let prevIn = null; const NS = 260; w.railIn = [];
+    for (let i = 0; i <= NS; i++) {
+      const t = i / NS, p = railPt(t), q = railPt(Math.min(1, t + 1 / NS)), h = hH(p.x, p.z), inside = h > RAIL.y + 2.5; w.railIn.push(inside);
+      const ang = Math.atan2(q.x - p.x, q.z - p.z);
+      if (!inside && i < NS) { const len = p.distanceTo(q) + .1, b = new THREE.BoxGeometry(4.2, 1.1, len); b.rotateY(ang); b.translate((p.x + q.x) / 2, RAIL.y - .55, (p.z + q.z) / 2); deck.push(b); if (i % 6 === 0 && RAIL.y - h > 2) { const c = new THREE.CylinderGeometry(.7, .9, RAIL.y - h, 8); c.translate(p.x, (RAIL.y + h) / 2 - .6, p.z); piers.push(c); } }
+      if (prevIn !== null && inside !== prevIn) { const pt = new THREE.Mesh(new THREE.BoxGeometry(7.5, 7, 2.4), new THREE.MeshStandardMaterial({ color: 0x8b8378, roughness: .9 })); pt.position.set(p.x, RAIL.y + 2.4, p.z); pt.rotation.y = ang; sc.add(pt); const hole = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5), new THREE.MeshBasicMaterial({ color: 0x0b0b0b })); hole.position.set(0, -.8, inside ? -1.25 : 1.25); hole.rotation.y = inside ? Math.PI : 0; pt.add(hole); portals.push(p.clone()); }
+      prevIn = inside;
+    }
+    const dm = new THREE.Mesh(mergeGeometries(deck), new THREE.MeshStandardMaterial({ color: 0xc8c3b8, roughness: .7 })); dm.castShadow = dm.receiveShadow = true; sc.add(dm);
+    if (piers.length) { const pm = new THREE.Mesh(mergeGeometries(piers), new THREE.MeshStandardMaterial({ color: 0xb5b0a6, roughness: .8 })); pm.castShadow = true; sc.add(pm); }
+    w.portals = portals;
+    const train = new THREE.Group(); sc.add(train); const cars = [];
+    for (let i = 0; i < 6; i++) { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3, 9), new THREE.MeshStandardMaterial({ color: 0xf2f4f5, roughness: .4, metalness: .2 })); body.position.y = 1.5; body.castShadow = true; const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.25, .6, 9.05), new THREE.MeshStandardMaterial({ color: 0x1f7a5c })); stripe.position.y = 1.6; g.add(body, stripe); train.add(g); cars.push(g); }
+    // 竹筏
+    const rafts = []; for (let i = 0; i < 7; i++) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, .5, 9), new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: .9 })); const roof = new THREE.Mesh(new THREE.BoxGeometry(2.6, .2, 3.6), new THREE.MeshStandardMaterial({ color: 0x2f6f8f })); roof.position.y = 2.2; const pole1 = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 2), b.material); pole1.position.set(1, 1.1, 1.5); const pole2 = pole1.clone(); pole2.position.set(-1, 1.1, -1.5); g.add(b, roof, pole1, pole2); g.userData.p = i / 7; sc.add(g); rafts.push(g); }
+    // 植被（含石漠化區）
+    const vs = (dens) => r => { const x = -218 + r() * 436, z = -168 + r() * 336, y = hH(x, z); if (y < P3h.L + .2 || Math.hypot(x - DISH.x, z - DISH.z) < 50 || normalY(hH, x, z) < .58) return null; if (x > -10 && y < P3h.L + 1.5 && r() > .04) return null; if (fbm(x * .03 + 2, z * .03) < dens) return null; return { x, y, z }; };
+    const q = QUALITY === 2 ? 1 : .6, trees = [];
+    trees.push(scatter({ geo: TREE_GEOS.broad, count: 4200 * q | 0, sample: vs(.3), scale: [2, 3.2], tint: leafTint, seed: 61 }));
+    trees.push(scatter({ geo: TREE_GEOS.shrub, count: 9000 * q | 0, sample: vs(.2), shadow: false, scale: [1.8, 3.2], tint: leafTint, seed: 62 }));
+    trees.push(scatter({ geo: TREE_GEOS.conifer, count: 1500 * q | 0, sample: vs(.4), scale: [2, 3], tint: leafTint, seed: 63 }));
+    trees.push(scatter({ geo: TREE_GEOS.blade, mat: grassMat, count: 30000 * q | 0, shadow: false, scale: [1, 1.9], tint: grassTint, seed: 64, sample: r => { const a = r() * TAU, d = Math.sqrt(r()) * DES.r; const x = DES.x + Math.cos(a) * d, z = DES.z + Math.sin(a) * d, y = hH(x, z); if (normalY(hH, x, z) < .65) return null; return { x, y: y + .1, z }; } }));
+    trees.forEach(t => sc.add(t));
+    const des = []; const rr = mulberry32(8);
+    trees.forEach(im => { for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, _m); _p.setFromMatrixPosition(_m); const d = Math.hypot(_p.x - DES.x, _p.z - DES.z); if (d < DES.r) des.push({ im, i, m: _m.clone(), th: rr() * .9 + (d / DES.r) * .1 }); } });
+    w.setBare = v => { tm.userData.U.uBare.value = v; des.forEach(d => { d.im.setMatrixAt(d.i, d.th < v * 1.05 ? _m.makeScale(0, 0, 0) : d.m); }); trees.forEach(t => t.instanceMatrix.needsUpdate = true); };
+    w.update = (dt, t) => {
+      const L = 0.045 * 0.08; const s = (t * 0.018) % 1;
+      cars.forEach((c, i) => { const tt = s - i * .016; const tp = ((tt % 1) + 1) % 1; const p = railPt(tp), p2 = railPt(Math.min(1, tp + .002)); c.position.set(p.x, RAIL.y, p.z); c.rotation.y = Math.atan2(p2.x - p.x, p2.z - p.z); c.visible = !w.railIn[Math.round(tp * NS)]; });
+      rafts.forEach(g => { const tt = (g.userData.p + t * .006) % 1, z = lerp(-160, 160, tt), x = HU.rx + 50 * Math.sin(z * .013) + 14 * Math.sin(z * .04), z2 = z + 1, x2 = HU.rx + 50 * Math.sin(z2 * .013) + 14 * Math.sin(z2 * .04); g.position.set(x, P3h.L - .55 + Math.sin(t * 2 + tt * 40) * .08, z); g.rotation.y = Math.atan2(x2 - x, 1); g.visible = UI.water; });
+    };
+    const L = (p, t, d, s) => addLabel('human', V(...p), t, d, s);
+    L([DISH.x, 70, DISH.z], '球面電波望遠鏡', '口徑 500 公尺的球面電波望遠鏡，架設在貴州的天然石灰岩窪盆中。', ['h1']);
+    L([DISH.x + DISH.r + 6, 38, DISH.z], '天然窪盆：形如巨碗', '窪盆呈碗狀，大幅減少開挖土石方。', ['h1']);
+    L([DISH.x - 14, 20, DISH.z + 12], '底部有裂隙、落水洞：排水通暢', '雨水可經岩層裂隙與落水洞排入地下，不易積水損壞設備。', ['h1']);
+    const tp = portals[1] || portals[0] || V(60, 12, 0), mid = railPt(.12);
+    L([tp.x, RAIL.y + 8, tp.z], '隧道：可能遇到溶洞、暗河，易湧水、塌陷', '地下溶洞與地下河分布難以預測，隧道施工容易發生突水、塌方。', ['h2']);
+    L([mid.x, RAIL.y + 2, mid.z], '高架橋：跨越窪盆與河谷', '地面起伏大且地基可能有空洞，常以高架橋跨越。', ['h2']);
+    const m2 = railPt(.5); L([m2.x, RAIL.y + 3, m2.z], '鐵路：橋隧相連', '峰林區修路需「逢山開隧、遇谷架橋」，造價高、工期長。', ['h2']);
+    L([DES.x, hH(DES.x, DES.z) + 14, DES.z], '石漠化試驗坡', '拖曳下方滑桿，觀察人為破壞如何讓坡地退化為裸露岩石。', ['h3']);
+    L([DES.x + 30, hH(DES.x + 30, DES.z - 20) + 6, DES.z - 20], '土層薄、成土慢', '石灰岩溶解後殘留的不溶物很少，形成 1 公分土層約需數千年。', ['h3']);
+    L([DES.x - 28, hH(DES.x - 28, DES.z + 18) + 6, DES.z + 18], '土壤沿裂隙漏失', '暴雨沖刷地表，土壤還會順著裂隙、落水洞流失到地下。', ['h3']);
+    L([HU.rx + 50 * Math.sin(40 * .013) + 14 * Math.sin(40 * .04), 8, 40], '竹筏遊河：峰林山水', '峰林與河流構成的山水景觀，是重要的觀光資源（如桂林、陽朔）。', ['h4']);
+    L([60, hH(60, -60) + 6, -60], '峰林觀光', '登高遠眺峰林地形；觀光收入可帶動地方經濟，但需控制遊客量。', ['h4']);
+  }
+});
+
+/* ================= 教學內容 ================= */
+const LF = {
+  s1: { n: '岩溝・石芽', why: '雨水沿石灰岩表面的節理溶蝕，刻出深淺不一的溝槽（岩溝），溝與溝之間殘留的突起岩石即為石芽。', feat: '岩面裸露、溝脊相間，常見於坡度平緩的石灰岩台地。', ex: '雲南路南、廣西各地；台灣墾丁社頂、壽山可見珊瑚礁石灰岩的岩溝。' },
+  s2: { n: '石林', why: '石灰岩層厚且垂直節理發達，岩溝不斷加深、石芽不斷加高，最後成為林立的高大石柱。', feat: '石柱高數公尺至數十公尺，柱面有垂直溶痕，頂部尖銳如劍。', ex: '雲南石林（世界自然遺產「中國南方喀斯特」）。' },
+  s3: { n: '滲穴・落水洞', why: '地表水沿裂隙交會處集中下滲、溶蝕擴大，或因地下空洞頂部塌陷，形成碗狀凹地；底部的垂直通道即為落水洞。', feat: '滲穴直徑數公尺至數百公尺；落水洞把地表水直接灌入地下河，地表河因而「消失」。', ex: '廣西、貴州高原面上密布滲穴；巨大塌陷的稱為「天坑」，如重慶小寨天坑。' },
+  s4: { n: '窪盆', why: '滲穴持續擴大、相鄰滲穴合併，形成四周被山圍繞的封閉窪盆。', feat: '底部較平坦、有土層可耕作，雨季可能因落水洞排水不及而積水。更大的稱為坡立谷。', ex: '貴州、廣西石灰岩山區的聚落與農田多位於窪盆內。' },
+  s5: { n: '峰林・孤峰', why: '溶蝕持續向下，山峰之間的窪盆加深擴大。溶蝕到地下水面附近，山峰基部彼此分離，成群矗立在平原上者為峰林；峰林繼續溶蝕，只剩零星山峰則為孤峰。', feat: '峰林矗立於平原上，山壁陡峭；孤峰散立在溶蝕平原上。', ex: '桂林—陽朔的峰林、孤峰最著名（灕江山水）；越南下龍灣為沉入海中的峰林。' },
+  s7: { n: '天坑・天生橋', why: '地下河與溶洞不斷擴大，洞頂岩層變薄而大規模崩塌，在地表形成四壁陡直的天坑；崩塌沿地下河延伸，暗河出露成峽谷，未崩落的洞頂殘留成橫跨峽谷的天生橋。', feat: '天坑深、寬可達數百公尺，底部常有地下河與原始森林；天生橋為拱形岩體。', ex: '重慶小寨天坑、武隆天生三橋，廣西樂業天坑群。' },
+  s6: { n: '石灰華階地', why: '富含碳酸氫鈣的泉水流出地表，因壓力降低、水溫上升與水流擾動，CO₂ 逸出，碳酸鈣沉積下來。水流越過池緣時最為湍急、脫氣最快，因此池緣沉積最多，邊石壩逐漸加高，池水被攔蓄，坡面便堆疊成一階一階的階地。', feat: '屬於地表的沉積地形；階地呈白色或乳黃色，池水清澈呈藍綠色，水由一層池緣漫流到下一層。', ex: '土耳其棉堡（Pamukkale）；四川黃龍、九寨溝。' },
+};
+const STEP = (o) => o;
+const CH = [
+  { id: 'ov', name: '總覽', sub: '認識石灰岩地形', steps: [
+    STEP({ k: 'ov1', t: '石灰岩地景', world: 'surface', lab: 's0', camP: [[-70, 240, 330], [20, 0, -20]], title: '被水雕刻的石灰岩地景', text: '石灰岩地形（又稱喀斯特地形）是可溶性岩石受水長期溶蝕與沉積而成的地形。地表有岩溝、石林、滲穴、窪盆、峰林、孤峰與石灰華階地；地下則發育溶洞與地下河（見「原理」剖面與「地下」）。', pts: ['主要岩石：石灰岩，主要成分是碳酸鈣（CaCO₃）', '關鍵作用：溶蝕作用＋沉積作用', '分布：中國西南（廣西、貴州、雲南）、東南亞、地中海沿岸等濕潤地區'], panel: 'overview' }),
+    STEP({ k: 'ov3', t: '地形分類', world: 'surface', lab: 's0', camP: [[40, 290, 370], [0, 0, -20]], title: '地形分類：位置 × 成因', text: '依分布位置可分為地表與地下，依成因可分為溶蝕與沉積。點選右側四格，地表類會在全景中聚焦，地下類會切換到剖面與溶洞。', pts: ['地表×溶蝕：岩溝、石芽、石林、滲穴、落水洞、窪盆、峰林、孤峰', '地表×沉積：石灰華階地（石灰華）', '地下×溶蝕：溶洞、地下河；地下×沉積：鐘乳石、石筍、石柱、石幔'], panel: 'matrix' }),
+  ] },
+  { id: 'pr', name: '原理', sub: '溶蝕與沉積', steps: [
+    STEP({ k: 'p0', t: '地表與地下', world: 'block', cam: '斜視', cut: true, title: '剖面：地表與地下', text: '把地層切開來看：地表的水沿滲穴、落水洞與節理裂隙進入地下，溶蝕出溶洞與地下河。地表與地下的石灰岩地形是同一套水循環的結果。', pts: ['地表：滲穴、落水洞、地表河常不連續', '地下：溶洞、地下河（伏流）', '地下水面附近溶蝕最活躍'], panel: 'underground' }),
+    STEP({ k: 'ov2', t: '石灰岩從哪來', world: 'block', cam: '正面', cut: true, title: '海底沉積的岩層', text: '石灰岩多由海洋生物的殼體、珊瑚與碳酸鈣沉積後壓密而成，呈層狀，並有許多節理裂隙。地殼抬升出露後，水便沿著層面與節理開始溶蝕。', pts: ['層理、節理是水最先進攻的通道', '台灣的石灰岩多為珊瑚礁石灰岩：墾丁、高雄壽山、小琉球', '石灰岩區地表水易滲入地下，地表常缺水'], panel: 'origin' }),
+    STEP({ k: 'p1', t: '一個可逆反應', world: 'block', cam: '正面', cut: true, proc: { co2: .7, flow: .6, esc: .35 }, title: '一個可逆反應', text: '碳酸鈣遇到含二氧化碳的水會溶解；二氧化碳逸出時，碳酸鈣又沉澱。向右是溶蝕，向左是沉積。拖曳右側滑桿，觀察模型中的水滴與反應方向。', pts: ['藍色：含 CO₂ 的雨水（溶蝕力強）', '白色：溶有碳酸氫鈣的水（被地下水帶走）', '紫色：洞內逸出的 CO₂ 氣泡（促使沉積）'], panel: 'reaction' }),
+    STEP({ k: 'p2', chain: ["雨水溶入 CO₂", "沿裂隙下滲", "溶解石灰岩"], t: '溶蝕作用', world: 'block', cam: '正面', cut: true, proc: { co2: .92, flow: .85, esc: .1 }, title: '溶蝕作用：反應向右', text: '雨水溶入空氣與土壤中的 CO₂ 成為弱酸，沿節理、層面下滲，一路溶解石灰岩，把裂隙擴大成岩溝、落水洞與溶洞。', pts: ['CO₂ 越多，溶蝕力越強；土壤中生物呼吸使 CO₂ 濃度很高', '水流動快，可不斷帶走溶解物、補充新水', '高溫多雨的濕熱氣候，溶蝕最旺盛'], panel: 'reaction' }),
+    STEP({ k: 'p3', chain: ["含鈣的水入洞", "CO₂ 逸出", "碳酸鈣沉積"], t: '沉積作用', world: 'block', cam: '近看', cut: true, proc: { co2: .35, flow: .3, esc: .92 }, title: '沉積作用：反應向左', text: '含碳酸氫鈣的水滲入洞穴，因壓力降低、溫度上升或蒸發，CO₂ 逸出，碳酸鈣重新析出，形成鐘乳石、石筍與鈣華。', pts: ['洞內空氣的 CO₂ 分壓比岩縫低，水滴一出露就脫氣', '在地表，泉水擾動、藻類光合作用也會帶走 CO₂', '沉積非常緩慢：鐘乳石每百年常只長數毫米到數公分'], panel: 'reaction' }),
+    STEP({ k: 'p4', t: '發育條件', world: 'block', cam: '斜視', cut: true, proc: { co2: .7, flow: .6, esc: .35 }, title: '石灰岩地形發育的條件', text: '岩石要可溶、要能透水；水要有溶蝕力、要能流動。四項條件愈充分，石灰岩地形愈典型。', pts: ['岩石的可溶性：石灰岩、白雲岩、石膏', '岩石的透水性：節理、層面、斷層多', '水的溶蝕力：含 CO₂ 多、氣候濕熱', '水的流動性：降水多、地下水循環快'], panel: 'conditions' }),
+  ] },
+  { id: 'su', name: '地表', sub: '地表石灰岩地形', steps: [
+    STEP({ k: 's1', t: '岩溝・石芽', world: 'surface', site: 'lapies', off: [55, 42, 62], title: '岩溝・石芽', panel: 'lf' }),
+    STEP({ k: 's2', t: '石林', world: 'surface', site: 'forest', off: [62, 46, 78], dy: 10, title: '石林', panel: 'lf' }),
+    STEP({ k: 's3', t: '滲穴・落水洞', world: 'surface', site: 'doline', off: [48, 62, 66], dy: -6, title: '滲穴・落水洞', panel: 'lf' }),
+    STEP({ k: 's4', t: '窪盆', world: 'surface', site: 'polje', off: [70, 80, 120], title: '窪盆', panel: 'lf' }),
+    STEP({ k: 's5', t: '峰林・孤峰', world: 'surface', camP: [[-10, 170, 310], [170, 10, 70]], title: '峰林・孤峰', panel: 'lf' }),
+    STEP({ k: 's6', t: '石灰華階地', world: 'surface', camP: [[-52, 78, 222], [-88, 26, 146]], title: '石灰華階地', panel: 'lf', slider: 'trav', chain: ['泉水出露', '漫流脫氣', '池緣沉積加高', '一階一階的階地'] }),
+    STEP({ k: 's7', t: '天坑・天生橋', world: 'surface', path: true, title: '天坑・天生橋', panel: 'lf', chain: ['溶洞擴大', '洞頂崩塌成天坑', '暗河出露成峽谷', '殘留洞頂成天生橋'] }),
+  ] },
+  { id: 'un', name: '地下', sub: '地下溶蝕與沉積', steps: [
+    STEP({ k: 'u1', chain: ["裂隙下滲", "擴大成管道", "形成溶洞與地下河"], t: '溶洞與地下河', world: 'block', cam: '近看', cut: true, title: '溶洞與地下河', text: '地下水沿層面與節理溶蝕，裂隙逐漸擴大成管道與洞穴。地下水面附近溶蝕最活躍，常發育水平的溶洞與地下河。', pts: ['通氣帶：水垂直下滲，形成落水洞、豎井', '地下水面附近：水平流動，發育溶洞與地下河', '地殼抬升、地下水面下降後，溶洞變乾，開始沉積鐘乳石'], panel: 'underground' }),
+    STEP({ k: 'u2', t: '走進溶洞', world: 'cave', cam: '洞內', title: '走進溶洞', text: '拖曳畫面環顧洞穴：洞頂垂掛鐘乳石，洞底立著石筍，兩者相連成石柱；洞壁上還有片狀的石幔。洞內燈光為示意。', pts: ['鐘乳石：自洞頂向下生長', '石筍：自洞底向上生長', '石柱：鐘乳石與石筍相連', '石幔：水沿洞壁片狀流下沉積而成'], panel: 'cave' }),
+    STEP({ k: 'u3', chain: ["洞頂滴水", "鐘乳石向下長", "石筍向上長", "相連成石柱"], t: '鐘乳・石筍・石柱', world: 'cave', cam: '近看', title: '鐘乳石・石筍・石柱', text: '鐘乳石自上而下長，石筍自下而上長，日積月累，上下相連就成了石柱。拖曳下方「沉積時間」觀察生長過程。', pts: ['洞頂滲水 → 鐘乳石向下長', '水滴落地 → 石筍向上長', '上下相接 → 石柱'], panel: 'growth', slider: 'growth' }),
+  ] },
+  { id: 'ev', name: '演化', sub: '發育階段與轉化', steps: [
+    STEP({ k: 'e1', chain: ["高原", "岩溝・滲穴", "窪盆擴大", "峰林", "孤峰", "殘丘"], t: '演化全過程', world: 'evo', cam: '斜視', contour: false, title: '演化全過程', text: '抬升的石灰岩高原，在流水長期溶蝕下依次變成：岩溝、滲穴 → 窪盆擴大 → 峰林 → 孤峰 → 殘丘。拖曳或播放下方「演化時間」。', pts: ['高原面先出現岩溝、滲穴與窪盆', '窪盆擴大加深，山峰之間的距離縮小', '溶蝕到接近地下水面，基部分離成峰林，平原出現', '峰林續蝕成孤峰，最後只剩低矮殘丘'], panel: 'profile', slider: 'evo' }),
+    STEP({ k: 'e2', t: '判讀等高線', world: 'evo', cam: '俯視', contour: true, title: '判讀等高線', text: '一鍵疊加等高線與分層設色，直接連結課堂讀圖。注意等高線的疏密與封閉圈的形態。', pts: ['等高線密集處坡陡：峰林四周近乎陡崖', '一圈圈封閉、數值向內增加：山峰', '封閉圈、數值向內減少：滲穴或窪盆', '峰林：各山頭有獨立的封閉等高線'], panel: 'contour', slider: 'evo' }),
+    STEP({ k: 'e3', t: '地表與地下的轉化', world: 'evo', cam: '斜視', contour: false, title: '地表與地下的轉化', text: '地下溶洞持續擴大，洞頂變薄崩塌，就會在地表形成滲穴、天坑；崩塌延伸，地下河便出露成峽谷，殘留的洞頂成為天生橋。', pts: ['溶洞擴大 → 洞頂崩塌', '崩塌 → 滲穴、天坑', '地下河出露 → 峽谷、天生橋'], panel: 'trans', slider: 'trans' }),
+  ] },
+  { id: 'hu', name: '人與石灰岩地形', sub: '利用與挑戰', steps: [
+    STEP({ k: 'h1', chain: ["天然窪盆形如巨碗", "底部通地下河", "排水通暢"], t: '窪盆裡的「天眼」', world: 'human', cam: '近看', title: '窪盆裡的「天眼」', text: '建造巨型球面電波望遠鏡需要一個近似半球形的大坑，且坑底排水要通暢——貴州的石灰岩窪盆正好符合。', pts: ['天然碗狀窪盆 → 開挖量少', '底部通往地下河 → 排水通暢', '群山環繞 → 遮蔽電波干擾'], panel: 'fast' }),
+    STEP({ k: 'h2', chain: ["地表崎嶇", "地下多溶洞暗河", "建設成本高"], t: '修路之難', world: 'human', camP: [[230, 190, 250], [95, 5, 10]], title: '修路之難：橋隧相連', text: '地表崎嶇，地下多溶洞、暗河，地質條件複雜：修路要一路架橋、打隧道，造價高、風險大。', pts: ['地表崎嶇 → 架橋、開隧道', '地下多溶洞、暗河 → 隧道易突水、塌陷', '地基有空洞 → 需探勘與灌漿補強'], panel: 'rail' }),
+    STEP({ k: 'h3', chain: ["陡坡開墾・濫伐", "植被破壞", "土壤流失", "基岩裸露"], t: '石漠化', world: 'human', camP: [[-60, 100, 220], [-125, 20, 100]], title: '石漠化', text: '石灰岩區土層薄、成土慢，一旦陡坡開墾、濫伐或過度放牧，土壤被沖走或漏入地下，基岩大面積裸露，形同「石頭沙漠」。拖曳下方滑桿觀察。', pts: ['自然背景：土層薄、成土慢、降雨集中、地下漏失', '人為原因：陡坡開墾、濫伐、過度放牧', '治理：封山育林、退耕還林還草、坡改梯、發展生態產業'], panel: 'desert', slider: 'desert' }),
+    STEP({ k: 'h4', t: '觀光與保育', world: 'human', camP: [[170, 60, 150], [110, 10, 40]], title: '觀光與保育', text: '峰林山水、溶洞、石林、石灰華階地都是重要的觀光資源，但石灰岩地形形成極慢，一旦破壞便難以恢復。', pts: ['觀光：灕江遊船、溶洞參觀、世界自然遺產', '溶洞保育：勿觸摸鐘乳石（手上油脂會阻礙沉積）、控制燈光與遊客量', '地下水易受汙染：汙水會沿裂隙直達地下河'], panel: 'tour' }),
+  ] },
+];
+const FIG_TOWER = `<svg viewBox="0 0 300 110" class="svg"><rect width="300" height="110" fill="#eaf2f4"/><rect y="88" width="300" height="22" fill="#d9c98a"/><path d="M30 88 Q32 30 48 26 Q62 30 64 88Z M110 88 Q112 20 128 16 Q144 22 146 88Z M200 88 Q203 36 216 32 Q230 36 232 88Z" fill="#9a958a"/><path d="M40 30 Q48 22 58 30 M120 20 Q128 12 138 20 M208 36 Q216 28 226 36" stroke="#4f9a2a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M0 96 Q150 90 300 98" stroke="#3f8fa0" stroke-width="4" fill="none"/></svg>`;
+const FIG_RING = `<svg viewBox="0 0 300 110" class="svg"><rect width="300" height="110" fill="#2a1d14"/><g transform="translate(150 55)">${[44, 36, 28, 20, 12].map((r, i) => `<circle r="${r}" fill="${i % 2 ? '#f0dcb0' : '#d9b276'}"/>`).join('')}<circle r="4" fill="#2a1d14"/></g></svg>`;
+const FIG_TK = `<svg viewBox="0 0 300 110" class="svg"><rect width="300" height="110" fill="#cfc6b3"/><rect width="300" height="14" fill="#6f9a3a"/><path d="M110 14 L104 92 Q150 100 196 92 L190 14Z" fill="#3b4a3a"/><path d="M104 92 Q150 100 196 92" stroke="#3f8fa0" stroke-width="5" fill="none"/></svg>`;
+const QUIZ = [
+  { q: '下圖剖面中，山峰基部分離、矗立在平原上，這種地形稱為？', fig: FIG_TOWER, o: ['石芽', '峰林', '石林', '窪盆'], a: 1, e: '基部分離、成群矗立於平原上的石灰岩山峰稱為峰林。' },
+  { q: '下圖是某洞穴沉積物的橫切面，最可能是？', fig: FIG_RING, o: ['石筍', '鐘乳石', '鈣華', '石芽'], a: 1, e: '同心圓並有中央細管，是鐘乳石的特徵；石筍沒有中央管。' },
+  { q: '下圖這種四壁陡直、底部有地下河的巨大塌陷坑，主要成因是？', fig: FIG_TK, o: ['冰川侵蝕', '溶洞頂部崩塌', '火山口陷落', '隕石撞擊'], a: 1, e: '地下溶洞擴大後洞頂崩塌，形成天坑。' },
+  { q: '鐘乳石與石筍主要是由下列哪一種作用形成？', o: ['溶蝕作用', '沉積作用', '風化作用', '侵蝕作用'], a: 1, e: '水中 CO₂ 逸出後，碳酸鈣析出沉積，屬於沉積作用。' },
+  { q: '下列哪一種情況最有利於石灰岩的溶蝕？', o: ['水中 CO₂ 少、水流靜止', '水中 CO₂ 多、水流動快', '氣候乾冷、降水少', '岩層緻密無裂隙'], a: 1, e: 'CO₂ 越多溶蝕力越強；水流動快才能帶走溶解物、補充新水。' },
+  { q: '地表水沿垂直通道直接流入地下河，這個通道稱為？', o: ['岩溝', '石芽', '落水洞', '石幔'], a: 2, e: '落水洞是連通地表與地下河的垂直通道。' },
+  { q: '貴州的巨型球面電波望遠鏡選在石灰岩窪盆興建，主要原因是？', o: ['窪盆土壤肥沃', '天然碗狀地形開挖少，且底部排水通暢', '窪盆氣溫較高', '窪盆地下水豐富，方便取水'], a: 1, e: '碗狀窪盆可減少開挖；底部裂隙與落水洞讓雨水迅速排走。' },
+  { q: '造成中國西南石灰岩區石漠化的主要人為原因是？', o: ['興建溶洞觀光步道', '陡坡開墾、濫伐與過度放牧', '海平面上升', '火山噴發'], a: 1, e: '植被被破壞後，薄土層被沖刷或漏入地下，基岩裸露。' },
+  { q: '台灣下列哪一處可以看到珊瑚礁石灰岩地形？', o: ['澎湖（玄武岩）', '野柳（砂岩）', '墾丁', '太魯閣（大理岩峽谷）'], a: 2, e: '墾丁、高雄壽山、小琉球都有珊瑚礁石灰岩及溶蝕地形。' },
+    { q: '石灰華階地屬於哪一類石灰岩地形？', o: ['地表溶蝕地形', '地表沉積地形', '地下溶蝕地形', '地下沉積地形'], a: 1, e: '泉水在地表脫氣，碳酸鈣在池緣沉積，屬於地表沉積地形。' },
+];
+
+/* ================= 介面狀態 ================= */
+const UI = { labels: true, contour: false, water: true, cut: true, ch: 0, st: 0, world: null, slider: null, play: false };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cur = () => CH[UI.ch].steps[UI.st];
+
+function renderNav() {
+  $('#chap').innerHTML = CH.map((c, i) => `<button class="ch${i === UI.ch ? ' on' : ''}" data-i="${i}"><b>${String(i + 1).padStart(2, '0')}</b><span>${c.name}<small>${c.sub}</small></span></button>`).join('');
+  $('#chap').querySelectorAll('.ch').forEach(b => b.onclick = () => go(+b.dataset.i, 0));
+}
+function renderSteps() {
+  const c = CH[UI.ch];
+  $('#steps').innerHTML = `<button class="arr" id="prev" aria-label="上一步">‹</button><div class="pills">${c.steps.map((s, i) => `<button class="pill${i === UI.st ? ' on' : ''}" data-i="${i}"><b>${i + 1}</b>${s.t}</button>`).join('')}</div><button class="arr" id="next" aria-label="下一步">›</button>`;
+  $('#steps').querySelectorAll('.pill').forEach(b => b.onclick = () => go(UI.ch, +b.dataset.i));
+  $('#prev').onclick = () => stepBy(-1); $('#next').onclick = () => stepBy(1);
+  const on = $('#steps .pill.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function stepBy(d) { let c = UI.ch, s = UI.st + d; if (s < 0) { c = (c - 1 + CH.length) % CH.length; s = CH[c].steps.length - 1; } else if (s >= CH[c].steps.length) { c = (c + 1) % CH.length; s = 0; } go(c, s); }
+function renderCard() {
+  const s = cur(), c = CH[UI.ch], lf = LF[s.k];
+  const text = s.text || (lf ? lf.why : ''), pts = s.pts || (lf ? [`特徵：${lf.feat}`, `實例：${lf.ex}`] : []);
+  $('#card').innerHTML = `<div class="kick"><b>${String(UI.ch + 1).padStart(2, '0')}</b> ${c.name}<span>・${s.t}</span></div><h2>${s.title}${enTag(s.title)}</h2><p>${text}</p>${s.chain ? `<div class="chain">${s.chain.map(c => `<span>${c}</span>`).join('<b>→</b>')}</div>` : ''}
+  ${pts.length ? `<button class="more" aria-expanded="false">展開要點・${pts.length} 條</button><ul class="pts" hidden>${pts.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}`;
+  const m = $('#card .more'); if (m) m.onclick = () => { const u = $('#card .pts'); u.hidden = !u.hidden; m.setAttribute('aria-expanded', !u.hidden); m.textContent = (u.hidden ? '展開要點' : '收合要點') + `・${pts.length} 條`; };
+}
+
+/* ---------- 地形英文名稱 ---------- */
+const EN = { '地下河出露': 'Karst Spring', '暗河峽谷': 'Karst Gorge', '石灰華階地': 'Travertine Terraces', '石灰岩高原': 'Limestone Plateau', '地下河': 'Underground River', '落水洞': 'Swallow Hole', '天生橋': 'Natural Bridge', '鐘乳石': 'Stalactite',
+  '岩溝': 'Grike', '石芽': 'Clint', '石林': 'Stone Forest', '滲穴': 'Sinkhole', '窪盆': 'Uvala', '峰林': 'Tower Karst', '孤峰': 'Isolated Peak', '天坑': 'Tiankeng', '溶洞': 'Limestone Cave', '石筍': 'Stalagmite', '石柱': 'Column', '石幔': 'Drapery', '殘丘': 'Residual Hill' };
+const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
+function enOf(t) { let s = t; const hit = []; for (const k of EN_KEYS) { let i = s.indexOf(k); while (i >= 0) { hit.push([i, EN[k]]); s = s.slice(0, i) + '\u0000'.repeat(k.length) + s.slice(i + k.length); i = s.indexOf(k); } } return hit.sort((a, b) => a[0] - b[0]).map(h => h[1]).filter((v, i, a) => a.indexOf(v) === i).join(' · '); }
+const enTag = t => { const e = enOf(t); return e ? ` <em class="en">${e}</em>` : ''; };
+/* ---------- 右側面板 ---------- */
+const PANELS = {
+  overview: () => `<h3>模型導覽</h3><p class="sm">示意模型：高度有誇大，水滴與洞內燈光為示意。</p>
+   <div class="eq">CaCO₃ + H₂O + CO₂ ⇌ Ca²⁺ + 2HCO₃⁻</div>
+   <div class="grid2">${CH.slice(1).map((c, i) => `<button class="tile" data-go="${i + 1}"><b>${String(i + 2).padStart(2, '0')}</b>${c.name}<small>${c.sub}</small></button>`).join('')}</div>
+   <p class="sm">工具列：標註、等高線、水系、剖面（開／合覆蓋岩塊）、視角切換、全螢幕。鍵盤 ← → 切換步驟。</p>`,
+  origin: () => `<h3>台灣的石灰岩地形</h3><table class="tb"><tr><th>地點</th><th>岩性</th><th>可見地形</th></tr>
+   <tr><td>墾丁、社頂</td><td>珊瑚礁石灰岩</td><td>岩溝、石芽、溶洞（仙洞）</td></tr>
+   <tr><td>高雄壽山</td><td>珊瑚礁石灰岩</td><td>溶洞、石灰岩崖</td></tr>
+   <tr><td>小琉球</td><td>珊瑚礁石灰岩</td><td>溶蝕洞穴、海蝕地形</td></tr>
+   <tr><td>太魯閣</td><td>大理岩（變質）</td><td>峽谷為主，非典型喀斯特</td></tr></table>
+   <p class="sm">台灣石灰岩多屬年輕的隆起珊瑚礁，面積小；大型峰林、孤峰主要見於中國西南、越南等地。</p>`,
+  matrix: () => `<h3>地形分類（位置 × 成因）</h3><div class="mxbar"><span>${cur().world === 'surface' ? '點地表類在全景中聚焦；點地下類切換到剖面' : '點選格子，跳到該類地形'}</span><button id="mxall">全部總覽</button></div>
+   <div class="mx"><span></span><span class="hd r">溶蝕地形</span><span class="hd o">沉積地形</span>
+   <span class="sd">地表</span><button data-cat="se" class="cell${UI.cat === 'se' ? ' sel' : ''}"><b>岩溝・石芽・石林</b>滲穴・天坑・窪盆<br>峰林・孤峰・天生橋</button><button data-cat="sd" class="cell${UI.cat === 'sd' ? ' sel' : ''}"><b>石灰華階地</b>石灰華</button>
+   <span class="sd">地下</span><button data-j="3,0" class="cell"><b>溶洞</b>地下河（伏流）</button><button data-j="3,2" class="cell"><b>鐘乳石・石筍</b>石柱・石幔</button></div>
+   <div class="kv"><span>目前類別</span><b>${{ se: '地表・溶蝕地形', sd: '地表・沉積地形' }[UI.cat] || '全部'}</b></div><div class="kv"><span>代表地形</span><b>${{ se: '石林、峰林、孤峰、天坑', sd: '石灰華階地' }[UI.cat] || '點選上方格子'}</b></div>`,
+  quizlaunch: () => `<h3>隨堂自測</h3><p class="sm">12 題，含剖面圖與切面圖判讀。</p><button class="btn" id="qopen">開始自測</button>`,
+  identify: () => `<div id="idq"></div>`,
+  reaction: () => `<h3>反應往哪邊走？</h3><div class="eq">CaCO₃ + H₂O + CO₂ <span id="arrow">⇌</span> Ca²⁺ + 2HCO₃⁻</div>
+   <div class="dir"><span class="b1">石灰岩<small>固態碳酸鈣</small></span><span id="dirt" class="dt">→</span><span class="b2">溶在水裡<small>隨水帶走</small></span></div>
+   <div class="rb"><span>水中的 CO₂</span><i><b id="rb0" style="background:#d9533a"></b></i><em>→ 右</em><span>水的流動</span><i><b id="rb1" style="background:#3a7fd9"></b></i><em>→ 右</em><span>CO₂ 逸出</span><i><b id="rb2" style="background:#e3a12e"></b></i><em>← 左</em></div>
+   ${[['co2', '水中的 CO₂', '少', '多'], ['flow', '水的流動', '靜止', '流動快'], ['esc', 'CO₂ 逸出（減壓、升溫、蒸發）', '少', '多']].map(([k, n, a, b]) => `<label class="rg"><span>${n}</span><input type="range" min="0" max="1" step=".01" data-p="${k}"><em><i>${a}</i><i>${b}</i></em></label>`).join('')}
+   <div class="kv"><span>反應方向</span><b id="rdir"></b></div><div class="kv"><span>三維表現</span><b id="rvis"></b></div>
+   <div class="lg"><i style="background:#3a8dff"></i>含 CO₂ 雨水<i style="background:#e9e4d4"></i>溶有碳酸鈣的水<i style="background:#b07cff"></i>洞內逸出的 CO₂</div>`,
+  conditions: () => `<h3>四項發育條件</h3>${[['岩石的可溶性', '石灰岩、白雲岩等碳酸鹽岩', 95], ['岩石的透水性', '節理、層面、斷層發達', 85], ['水的溶蝕力', '含 CO₂ 多、氣候濕熱', 'co2'], ['水的流動性', '降水多、地下水循環快', 'flow']].map(([n, d, v]) => `<div class="cond"><div><b>${n}</b><small>${d}</small></div><div class="bar"><i data-v="${v}" style="width:${typeof v === 'number' ? v : 50}%"></i></div></div>`).join('')}
+   <label class="rg"><span>水中的 CO₂</span><input type="range" min="0" max="1" step=".01" data-p="co2"></label><label class="rg"><span>水的流動</span><input type="range" min="0" max="1" step=".01" data-p="flow"></label>
+   <p class="sm">比較：乾燥地區雖有石灰岩，水少、溶蝕慢，石灰岩地形不發達。</p>`,
+  lf: () => { const l = LF[cur().k]; return `<h3>${l.n}${enTag(l.n)}</h3><div class="kv"><span>位置</span><b>地表</b></div><div class="kv"><span>成因類型</span><b>${cur().k === 's6' ? '沉積地形' : '溶蝕地形'}</b></div><div class="lfb"><b>成因</b><p>${l.why}</p><b>特徵</b><p>${l.feat}</p><b>實例</b><p>${l.ex}</p></div>${cur().path ? '<button class="btn" id="replay">▶ 重播：穿行天生橋下</button>' : ''}<div class="mini">${CH[2].steps.map((s, i) => `<button data-j="2,${i}" class="${s.k === cur().k ? 'on' : ''}">${s.t}</button>`).join('')}</div>`; },
+  underground: () => `<h3>地下水的分帶</h3>${zoneSVG()}<p class="sm">地下水面會隨地殼抬升或河流下切而下降，原本在水面附近的溶洞便抬升到通氣帶，成為乾洞。</p>`,
+  cave: () => `<h3>洞穴沉積物</h3><div class="lfb"><b>鐘乳石${enTag('鐘乳石')}</b><p>自洞頂向下，中央有細管，橫切面呈同心圓。</p><b>石筍${enTag('石筍')}</b><p>自洞底向上，較粗短，頂端圓鈍。</p><b>石柱${enTag('石柱')}</b><p>鐘乳石與石筍相連。</p><b>石幔（石簾）${enTag('石幔（石簾）')}</b><p>水沿洞壁片狀流下沉積。</p></div><p class="sm">洞內燈光為示意。可切換「視角」到仰視，看看洞頂。</p>`,
+  growth: () => `<h3>生長與內部結構</h3>${growthSVG(WORLDS.cave.growth ?? 1)}<p class="sm">鐘乳石有中央滴水管，橫切面呈同心圓；石筍沒有中央管，縱剖面呈一層層疊起的弧形。</p>`,
+  profile: () => `<h3>演化剖面（A–A′）</h3><div id="prof"></div><div class="kv"><span>目前階段</span><b id="stg"></b></div><div class="kv"><span>最高處（示意）</span><b id="mxh"></b></div><div class="stages">${STAGES.map((s, i) => `<button data-s="${i}">${s}</button>`).join('')}</div>`,
+  contour: () => `<h3>判讀等高線</h3><div id="prof"></div><div class="kv"><span>目前階段</span><b id="stg"></b></div><div class="kv"><span>等高距（示意）</span><b>45 公尺</b></div><div class="lfb"><b>讀圖重點</b><p>山峰：封閉等高線、數值向內增加。<br>窪盆：封閉等高線、數值向內減少。<br>峰林：等高線密集，四周陡峭；山頭彼此分離。</p></div><div class="stages">${STAGES.map((s, i) => `<button data-s="${i}">${s}</button>`).join('')}</div>`,
+  trans: () => `<h3>洞頂崩塌的過程</h3><div id="tsvg">${transSVG(UI.transV ?? 0)}</div><p class="sm" id="tcap"></p>`,
+  fast: () => `<h3>天坑與窪盆的利用</h3><div class="kv"><span>口徑</span><b>500 公尺</b></div><div class="kv"><span>地點</span><b>貴州平塘大窩凼窪盆</b></div><div class="kv"><span>啟用</span><b>2016 年</b></div><div class="lfb"><b>為何選在石灰岩窪盆？</b><p>1. 窪盆天然呈碗狀，接近望遠鏡球面，開挖量少。<br>2. 窪盆底部有裂隙、落水洞與地下河相通，雨水能迅速排走。<br>3. 四周群山環繞、人口稀少，電波干擾小。</p></div>`,
+  rail: () => `<h3>交通建設的挑戰</h3><div class="kv"><span>隧道入口</span><b>${(WORLDS.human.portals || []).length} 處</b></div><div class="lfb"><b>地表</b><p>峰林與窪盆相間，線路難以順著地面鋪設。</p><b>地下</b><p>溶洞、暗河分布難以預測：施工易突水、湧泥、塌陷，需超前探勘。</p><b>代價</b><p>橋隧比例高、造價高、工期長；但能大幅縮短山區交通時間。</p></div>`,
+  desert: () => `<h3>石漠化的形成</h3>${['植被覆蓋', '土層厚度', '裸岩比例'].map((n, i) => `<div class="cond"><div><b>${n}</b></div><div class="bar"><i id="db${i}"></i></div></div>`).join('')}<div class="chain"><span>陡坡開墾・濫伐</span>→<span>植被破壞</span>→<span>土壤流失・漏失</span>→<span>基岩裸露</span></div><button class="btn" id="heal">治理：封山育林、退耕還林</button>`,
+  tour: () => `<h3>觀光與保育</h3><div class="lfb"><b>世界自然遺產</b><p>「中國南方喀斯特」包含雲南石林、貴州荔波、重慶武隆、廣西桂林等地。</p><b>溶洞參觀守則</b><p>不觸摸、不攀爬鐘乳石；控制燈光與遊客量，避免藻類滋生與洞內升溫。</p><b>地下水保護</b><p>石灰岩區地下水易受汙染，垃圾與汙水會沿裂隙直達地下河。</p></div>`,
+  quiz: () => `<div id="quiz"></div>`,
+};
+function zoneSVG() { return `<svg viewBox="0 0 300 150" class="svg"><rect x="0" y="0" width="300" height="150" fill="#d9d2c2"/>${[20, 40, 60, 80, 100, 120].map(y => `<line x1="0" x2="300" y1="${y}" y2="${y}" stroke="#bfb6a3"/>`).join('')}<rect x="0" y="0" width="300" height="12" fill="#6f9a3a"/><rect x="0" y="92" width="300" height="58" fill="#3a8fd0" opacity=".28"/><line x1="0" x2="300" y1="92" y2="92" stroke="#2f7fd0" stroke-width="2"/><path d="M70 12 L72 40 L68 70 L71 92" stroke="#3b3128" stroke-width="3" fill="none"/><ellipse cx="190" cy="88" rx="70" ry="13" fill="#5a3a22"/><path d="M60 118 Q150 108 260 120" stroke="#2e7e93" stroke-width="7" fill="none"/><text x="8" y="30" class="t">通氣帶：水垂直下滲</text><text x="8" y="86" class="t">地下水面</text><text x="8" y="140" class="t">飽和帶：水平流動</text><text x="150" y="80" class="t w">溶洞</text><text x="200" y="134" class="t">地下河</text></svg>`; }
+function growthSVG(g) {
+  const L = 8 + g * 46, H = 6 + g * 40, joined = L + H >= 92;
+  return `<svg viewBox="0 0 300 130" class="svg"><rect x="4" y="4" width="150" height="122" rx="6" fill="#2a1d14"/><rect x="4" y="4" width="150" height="10" fill="#7a5436"/><rect x="4" y="116" width="150" height="10" fill="#7a5436"/>
+  <path d="M68 14 L90 14 L${79 + 2} ${14 + L} L${79 - 2} ${14 + L} Z" fill="#e3c38c"/><path d="M60 116 Q79 ${116 - H * 1.15} 98 116 Z" fill="#d9a35a"/>
+  ${joined ? '' : `<circle cx="79" cy="${14 + L + 6}" r="2.2" fill="#9fd6ff"/>`}
+  <text x="12" y="30" class="t w">鐘乳石</text><text x="12" y="44" class="t w s">自上而下</text><text x="104" y="98" class="t w">石筍</text><text x="104" y="110" class="t w s">自下而上</text>${joined ? '<text x="100" y="64" class="t w">石柱！</text>' : ''}
+  <g transform="translate(226 28)">${[20, 15, 10, 6].map((r, i) => `<circle r="${r}" fill="${i % 2 ? '#f0dcb0' : '#d9b276'}"/>`).join('')}<circle r="2.5" fill="#2a1d14"/></g><text x="226" y="62" text-anchor="middle" class="t">鐘乳石橫切面</text>
+  <g transform="translate(226 106)">${[24, 19, 14, 9, 5].map((r, i) => `<path d="M${-r} 0 A${r} ${r * 1.05} 0 0 1 ${r} 0Z" fill="${i % 2 ? '#f0dcb0' : '#d9a35a'}"/>`).join('')}</g><text x="226" y="122" text-anchor="middle" class="t">石筍縱剖面</text></svg>`;
+}
+const TCAP = ['① 地下水沿裂隙溶蝕，形成溶洞與地下河。', '② 溶洞不斷擴大，洞頂岩層變薄、出現裂縫。', '③ 洞頂崩塌，地表出現滲穴、天坑。', '④ 崩塌延伸，地下河出露成峽谷；未塌的洞頂成為天生橋。'];
+function transSVG(v) {
+  const s = Math.min(3, Math.floor(v)), f = v - s;
+  const cave = s === 0 ? `<ellipse cx="150" cy="${96}" rx="${40 + f * 20}" ry="${16 + f * 8}" fill="#2a1d14"/>` : s === 1 ? `<path d="M90 100 Q150 ${60 - f * 14} 210 100 Q150 120 90 100Z" fill="#2a1d14"/><path d="M150 18 L146 40 L153 55" stroke="#3b3128" stroke-width="2" fill="none"/>` : s === 2 ? `<path d="M100 18 Q150 ${20 + 6} 200 18 L215 100 Q150 122 85 100Z" fill="#2a1d14"/><path d="M100 18 L85 100" stroke="#8a7a62"/><text x="120" y="60" class="t w">天坑</text>` : `<path d="M30 18 L95 18 L105 108 Q60 118 20 108Z" fill="#2a1d14"/><path d="M205 18 L270 18 L280 108 Q240 118 195 108Z" fill="#2a1d14"/><path d="M95 30 Q150 42 205 30 L205 60 Q150 70 95 60Z" fill="#b5a487"/><text x="118" y="54" class="t">天生橋</text><text x="40" y="70" class="t w">峽谷</text>`;
+  return `<svg viewBox="0 0 300 130" class="svg"><rect width="300" height="130" fill="#cfc6b3"/>${[34, 52, 70, 88, 106].map(y => `<line x1="0" x2="300" y1="${y}" y2="${y}" stroke="#b9ae97"/>`).join('')}<rect width="300" height="18" fill="#6f9a3a"/>${cave}<path d="M0 116 Q150 106 300 118" stroke="#2e7e93" stroke-width="6" fill="none"/></svg>`;
+}
+
+function renderPanel() {
+  const s = cur(), el = $('#panel');
+  el.innerHTML = (PANELS[s.panel] || (() => ''))();
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go, 0));
+  el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const [c, t] = b.dataset.j.split(',').map(Number); go(c, t); });
+  el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { setSlider(+b.dataset.s); });
+  const w = WORLDS.block;
+  el.querySelectorAll('input[data-p]').forEach(r => { r.value = w.proc[r.dataset.p]; r.oninput = () => { w.proc[r.dataset.p] = +r.value; updReaction(); }; });
+  if (s.panel === 'reaction' || s.panel === 'conditions') updReaction();
+  if (s.panel === 'quizlaunch') $('#qopen').onclick = openQuiz;
+  if (s.panel === 'identify') idStart();
+  el.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => setCat(b.dataset.cat));
+  const ma = $('#mxall'); if (ma) ma.onclick = () => setCat(null);
+  const rp = $('#replay'); if (rp) rp.onclick = () => runPath();
+  if (s.panel === 'desert') { $('#heal').onclick = () => healAnim(); updDesert(); }
+  if (s.panel === 'profile' || s.panel === 'contour') updProfile();
+  if (s.panel === 'trans') updTrans();
+}
+function updReaction() {
+  const p = WORLDS.block.proc, R = p.co2 * .6 + p.flow * .4 - p.esc * .85;
+  const d = R > .12 ? 1 : R < -.12 ? -1 : 0;
+  const t = $('#dirt'); if (t) { t.textContent = d > 0 ? '向右：溶蝕 →' : d < 0 ? '← 向左：沉積' : '⇌ 接近平衡'; t.className = 'dt ' + (d > 0 ? 'r' : d < 0 ? 'o' : ''); }
+  const a = $('#rdir'); if (a) a.textContent = d > 0 ? '向右・溶蝕' : d < 0 ? '向左・沉積' : '接近平衡';
+  const v = $('#rvis'); if (v) v.textContent = d > 0 ? '裂隙擴大、溶洞擴張、地下河帶走溶質' : d < 0 ? '鐘乳石、石筍增長' : '溶蝕與沉積並存';
+  ['co2', 'flow', 'esc'].forEach((k, i) => { const e = $('#rb' + i); if (e) e.style.width = (p[k] * 100) + '%'; });
+  document.querySelectorAll('.bar i[data-v="co2"]').forEach(i => i.style.width = (p.co2 * 100) + '%');
+  document.querySelectorAll('.bar i[data-v="flow"]').forEach(i => i.style.width = (p.flow * 100) + '%');
+  const bw = WORLDS.block; if (bw.setGrowth) bw.setGrowth(clamp(.55 + (-R) * .6, .3, 1));
+}
+
+/* ---------- 底部滑桿 ---------- */
+const SLIDERS = {
+  evo: { dur: 14, label: '演化時間', min: 0, max: 5, step: .01, get: () => WORLDS.evo.s ?? 2, set: v => evoSet(v), fmt: v => STAGES[Math.round(v)], play: true },
+  trav: { label: '沉積時間', min: 0, max: 1, step: .005, dur: 14, get: () => WORLDS.surface.travG ?? 1, set: v => WORLDS.surface.setTrav && WORLDS.surface.setTrav(v), fmt: v => v < .08 ? '泉水沿坡面漫流' : v < .35 ? '碳酸鈣開始沉積' : v < .7 ? '池緣加高成邊石壩' : '層層石灰華階地', play: true },
+  growth: { label: '沉積時間', min: 0, max: 1, step: .005, get: () => WORLDS.cave.growth ?? 1, set: v => { WORLDS.cave.setGrowth(v); const p = $('#panel'); if (cur().panel === 'growth') p.innerHTML = PANELS.growth(); }, fmt: v => `約 ${Math.round(v * 10)} 萬年`, play: true },
+  trans: { label: '轉化過程', min: 0, max: 3.99, step: .01, get: () => UI.transV ?? 0, set: v => { UI.transV = v; updTrans(); }, fmt: v => ['溶洞形成', '洞頂變薄', '崩塌成天坑', '峽谷・天生橋'][Math.floor(v)], play: true },
+  desert: { label: '人為破壞強度', min: 0, max: 1, step: .01, get: () => UI.bare ?? 0, set: v => { UI.bare = v; WORLDS.human.setBare(v); updDesert(); }, fmt: v => v < .2 ? '植被茂密' : v < .5 ? '開墾、砍伐' : v < .8 ? '土壤流失' : '石漠化', play: false },
+};
+function renderSlider() {
+  const k = cur().slider, el = $('#slider'); UI.play = false;
+  if (!k) { el.hidden = true; UI.slider = null; return; }
+  const S = SLIDERS[k]; UI.slider = S; el.hidden = false;
+  el.innerHTML = `${S.play ? '<button class="play" id="play" aria-label="播放">▶</button>' : ''}<label>${S.label}</label><input type="range" id="rng" min="${S.min}" max="${S.max}" step="${S.step}" value="${S.get()}"><output id="rv"></output>`;
+  const r = $('#rng'); r.oninput = () => { if (UI.play) { UI.pT0 = performance.now(); UI.pV0 = +r.value; } S.set(+r.value); $('#rv').textContent = S.fmt(+r.value); }; $('#rv').textContent = S.fmt(+r.value);
+  if (S.play) $('#play').onclick = () => { UI.play = !UI.play; if (UI.play && +r.value >= S.max - .01) setSlider(S.min); if (UI.play) { UI.pT0 = performance.now(); UI.pV0 = +r.value; } $('#play').textContent = UI.play ? '❚❚' : '▶'; };
+}
+function setSlider(v) { const S = UI.slider; if (!S) return; v = clamp(v, S.min, S.max); const r = $('#rng'); if (r) r.value = v; S.set(v); const o = $('#rv'); if (o) o.textContent = S.fmt(v); }
+let evoPending = null;
+function evoSet(v) { evoPending = v; }
+function updProfile() {
+  const w = WORLDS.evo, el = $('#prof'); if (!el || !w.prof) return;
+  const W = 300, H = 110, mx = 70, pts = w.prof.map((y, i) => `${(i / (w.prof.length - 1) * W).toFixed(1)},${(H - 8 - y / mx * (H - 20)).toFixed(1)}`).join(' ');
+  const y60 = H - 8 - 60 / mx * (H - 20);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="svg"><rect width="${W}" height="${H}" fill="#f4f1e8"/><line x1="0" x2="${W}" y1="${y60}" y2="${y60}" stroke="#8a8170" stroke-dasharray="4 3"/><text x="4" y="${y60 - 3}" class="t s">原始高原面</text><polygon points="0,${H} ${pts} ${W},${H}" fill="#a39e91"/><polyline points="${pts}" fill="none" stroke="#4d7a2a" stroke-width="2"/><text x="4" y="${H - 2}" class="t s">A</text><text x="${W - 12}" y="${H - 2}" class="t s">A′</text></svg>`;
+  const s = $('#stg'); if (s) s.textContent = STAGES[Math.round(w.s)];
+  const m = $('#mxh'); if (m) m.textContent = Math.round(w.maxH * 15) + ' 公尺';
+  document.querySelectorAll('.stages button').forEach((b, i) => b.classList.toggle('on', i === Math.round(w.s)));
+}
+function updTrans() { const v = UI.transV ?? 0, t = $('#tsvg'); if (t) t.innerHTML = transSVG(v); const c = $('#tcap'); if (c) c.textContent = TCAP[Math.min(3, Math.floor(v))]; }
+function updDesert() { const v = UI.bare ?? 0; const b = [1 - v * .92, 1 - v * .85, v * .9 + .05]; b.forEach((x, i) => { const e = $('#db' + i); if (e) e.style.width = (x * 100) + '%'; }); }
+function healAnim() { let v = UI.bare ?? 0; const t = setInterval(() => { v = Math.max(0, v - .02); setSlider(v); if (v <= 0) clearInterval(t); }, 40); }
+
+/* ---------- 自測 ---------- */
+let QZ = null;
+const modal = () => $('#modal');
+function openQuiz() { const order = QUIZ.map((_, i) => i).sort(() => Math.random() - .5); QZ = { order, i: 0, ans: [] }; modal().hidden = false; quizRender(); }
+function closeQuiz() { modal().hidden = true; }
+function quizRender() {
+  const el = $('#mbody'), n = QZ.order.length, score = QZ.ans.filter((a, i) => a === QUIZ[QZ.order[i]].a).length;
+  if (QZ.i >= n) { el.innerHTML = `<h3>測驗完成</h3><div class="score">${score}<small>/ ${n}</small></div><p class="sm">${score >= n - 1 ? '非常好！觀念清楚。' : score >= n * .6 ? '不錯，回到答錯的章節再操作一次模型吧。' : '建議從「原理」章節重新操作一次。'}</p><button class="btn" id="qa">再測一次</button>`; $('#qa').onclick = openQuiz; return; }
+  const q = QUIZ[QZ.order[QZ.i]], my = QZ.ans[QZ.i];
+  el.innerHTML = `<div class="qh"><span>第 ${QZ.i + 1} / ${n} 題</span><span>得分 ${score}</span></div>${q.fig || ''}<h3>${q.q}</h3><div class="opts">${q.o.map((o, i) => `<button class="opt${my === undefined ? '' : i === q.a ? ' ok' : i === my ? ' no' : ' dim'}" data-i="${i}">${'ABCD'[i]}. ${o}</button>`).join('')}</div><p class="sm" id="qe">${my === undefined ? '' : (my === q.a ? '答對了！' : '再想想。') + q.e}</p><div class="qnav"><button class="btn2" id="qp"${QZ.i ? '' : ' disabled'}>上一題</button><button class="btn" id="qn"${my === undefined ? ' disabled' : ''}>${QZ.i === n - 1 ? '看成績' : '下一題'}</button></div>`;
+  el.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (QZ.ans[QZ.i] !== undefined) return; QZ.ans[QZ.i] = +b.dataset.i; quizRender(); });
+  $('#qn').onclick = () => { QZ.i++; quizRender(); }; $('#qp').onclick = () => { QZ.i = Math.max(0, QZ.i - 1); quizRender(); };
+}
+/* 景觀判讀 */
+const ID_NAMES = ['岩溝・石芽', '石林', '滲穴', '窪盆', '峰林', '孤峰', '石灰華階地', '天坑', '天生橋'];
+function idPool() {
+  const S = SITES, at = (k, o, dy = 0) => { const s = S[k], y = hS(s.x, s.z) + dy; return [[s.x + o[0], y + o[1], s.z + o[2]], [s.x, y, s.z]]; };
+  const T = S.tk, gx = gorgeX(S.bz);
+  return [
+    { n: '石林', cam: at('forest', [62, 46, 78], 10), e: LF.s2.why },
+    { n: '岩溝・石芽', cam: at('lapies', [40, 34, 46]), e: LF.s1.why },
+    { n: '滲穴', cam: at('doline', [44, 58, 60], -6), e: '地表碗狀的封閉凹地，底部有落水洞通往地下。' },
+    { n: '窪盆', cam: at('polje', [70, 80, 120]), e: LF.s4.why },
+    { n: '峰林', cam: [[60, 70, 110], [150, 20, 20]], e: '山峰基部分離、矗立在平原上，是峰林。' },
+    { n: '孤峰', cam: [[S.lone.x - 70, 45, S.lone.z + 60], [S.lone.x, 30, S.lone.z]], e: '平原上只剩一座孤立山峰，是孤峰。' },
+    { n: '石灰華階地', cam: [[-40, 72, 222], [-88, 30, 146]], e: LF.s6.why },
+    { n: '天坑', cam: [[T.x + 48, 62, T.z + 48], [T.x, -4, T.z]], e: '四壁陡直的巨大塌陷坑，是溶洞頂部崩塌形成的天坑。' },
+    { n: '天生橋', cam: [[gx + 30, 30, S.bz + 40], [gx, 8, S.bz]], e: '橫跨峽谷的拱形岩體，是洞頂殘留形成的天生橋。' },
+  ];
+}
+let IDQ = null;
+function idStart() { const p = idPool().sort(() => Math.random() - .5).slice(0, 6); IDQ = { p, i: 0, ans: [] }; idRender(); }
+function idRender() {
+  const el = $('#idq'); if (!el || !IDQ) return; const n = IDQ.p.length;
+  const sc = IDQ.ans.filter((a, i) => a === IDQ.p[i].n).length;
+  if (IDQ.i >= n) { el.innerHTML = `<h3>判讀完成</h3><div class="score">${sc}<small>/ ${n}</small></div><button class="btn" id="ida">再玩一次</button>`; $('#ida').onclick = idStart; flyTo(...cur().camP); return; }
+  const q = IDQ.p[IDQ.i]; if (!q.opts) { const o = ID_NAMES.filter(x => x !== q.n).sort(() => Math.random() - .5).slice(0, 3); o.push(q.n); q.opts = o.sort(() => Math.random() - .5); }
+  const my = IDQ.ans[IDQ.i];
+  if (!q.flown) { flyTo(...q.cam, 1.8); q.flown = 1; }
+  el.innerHTML = `<div class="qh"><span>第 ${IDQ.i + 1} / ${n} 題</span><span>答對 ${sc}</span></div><h3>畫面中央的地形是？</h3><div class="opts">${q.opts.map(o => `<button class="opt${my === undefined ? '' : o === q.n ? ' ok' : o === my ? ' no' : ' dim'}" data-o="${o}">${o}</button>`).join('')}</div><p class="sm">${my === undefined ? '可拖曳畫面換角度觀察。' : (my === q.n ? '答對了！' : `正確答案：${q.n}。`) + q.e}</p><div class="qnav"><button class="btn2" id="idr">重看鏡頭</button><button class="btn" id="idn"${my === undefined ? ' disabled' : ''}>${IDQ.i === n - 1 ? '看結果' : '下一題'}</button></div>`;
+  el.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (IDQ.ans[IDQ.i] !== undefined) return; IDQ.ans[IDQ.i] = b.dataset.o; idRender(); });
+  $('#idn').onclick = () => { IDQ.i++; idRender(); }; $('#idr').onclick = () => flyTo(...q.cam, 1.2);
+}
+function setCat(c) {
+  UI.cat = c; renderPanel();
+  if (c === 'sd') flyTo([-40, 72, 222], [-88, 30, 146]); else if (c === 'se') flyTo([60, 230, 300], [-20, 0, -40]); else flyTo(...cur().camP);
+}
+function tkPath() { const T = SITES.tk, bz = SITES.bz, gx = gorgeX(bz); return [
+  [[T.x + 75, 90, T.z + 75], [T.x, -2, T.z], 2.2],
+  [[T.x + 8, 14, T.z - 12], [gorgeX(T.z - 42), 0, T.z - 42], 3.2],
+  [[gorgeX(bz + 14), 0, bz + 14], [gx, 0, bz - 8], 3],
+  [[gorgeX(-195), -.3, -195], [gorgeX(-205), 0, -208], 2.6],
+  [[gorgeX(-198), 0, -198], [T.x, 3, T.z], 2.6]]; }
+function runPath() { const p = tkPath(); flyTo(p[0][0], p[0][1], p[0][2], p.slice(1)); }
+
+/* ================= 切換 ================= */
+let fly = null;
+function flyTo(pos, tgt, dur = 1.6, queue) { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: V(...pos), t1: V(...tgt), t: 0, dur, queue }; }
+function stepCam(s, w) {
+  if (s.camP) return s.camP;
+  if (s.path) return tkPath()[0];
+  if (s.site) { const S = SITES[s.site], y = hS(S.x, S.z) + (s.dy || 0); return [[S.x + s.off[0], y + s.off[1], S.z + s.off[2]], [S.x, y, S.z]]; }
+  return w.cams[s.cam] || Object.values(w.cams)[0];
+}
+const loading = $('#loading');
+function go(c, s) {
+  UI.ch = c; UI.st = s; const st = cur(); UI.cat = null; closeQuiz();
+  try { history.replaceState(null, '', '#' + st.k); } catch (e) { }
+  const need = !WORLDS[st.world].built;
+  renderNav(); renderSteps(); renderCard();
+  if (need) { loading.hidden = false; $('#lt').textContent = '正在生成「' + CH[c].name + '」場景…'; setTimeout(() => { ensureWorld(st.world); buildLabelEls(); enterStep(true); renderSlider(); renderPanel(); loading.hidden = true; }, 60); }
+  else { enterStep(false); renderSlider(); renderPanel(); }
+}
+function enterStep(fresh) {
+  const st = cur(), w = ensureWorld(st.world), changed = UI.world !== w;
+  if (st.cut !== undefined && st.cut !== UI.cut) { UI.cut = st.cut; syncTools(); }
+  if (st.contour !== undefined || changed) { UI.contour = !!st.contour; G.uContour.value = UI.contour ? 1 : 0; syncTools(); terrainVegVis(); if (st.world === 'evo' && WORLDS.evo.apply) WORLDS.evo.apply(WORLDS.evo.s); }
+  if (st.proc) { Object.assign(WORLDS.block.proc, st.proc); updReaction(); }
+  WORLDS.block.proc && (WORLDS.block.proc.on = !!st.proc);
+  if (WORLDS.block.built && !st.proc) WORLDS.block.setGrowth(1);
+  if (WORLDS.surface.built && st.slider !== 'trav' && WORLDS.surface.travG < 1) WORLDS.surface.setTrav(1);
+  UI.world = w;
+  controls.maxPolarAngle = w.inside ? Math.PI * .98 : Math.PI * .495;
+  controls.minDistance = w.inside ? 4 : 6; controls.maxDistance = w.inside ? 75 : 900;
+  const [p, t] = stepCam(st, w);
+  if (changed) { camera.position.set(...p).add(V(0, w.inside ? 0 : 60, w.inside ? 0 : 90)); controls.target.set(...t); }
+  flyTo(p, t, changed ? 2 : 1.5);
+  if (st.path) runPath();
+  applyWater(); UI.camIdx = 0;
+  $('#tools [data-t="cut"]').disabled = st.world !== 'block';
+}
+function applyWater() { Object.values(WORLDS).forEach(w => w.water.forEach(o => o.visible = UI.water)); if (WORLDS.evo.built) WORLDS.evo.apply(WORLDS.evo.s); }
+
+/* ================= 工具列 ================= */
+function syncTools() { document.querySelectorAll('#tools [data-t]').forEach(b => { const k = b.dataset.t; if (k in UI && typeof UI[k] === 'boolean') b.classList.toggle('on', UI[k]); }); }
+document.querySelectorAll('#tools [data-t]').forEach(b => b.onclick = () => {
+  const k = b.dataset.t;
+  if (k === 'labels') { UI.labels = !UI.labels; if (WORLDS.evo.built) WORLDS.evo.apply(WORLDS.evo.s); }
+  else if (k === 'contour') { UI.contour = !UI.contour; G.uContour.value = UI.contour ? 1 : 0; if (WORLDS.evo.built) WORLDS.evo.apply(WORLDS.evo.s); terrainVegVis(); }
+  else if (k === 'water') { UI.water = !UI.water; applyWater(); }
+  else if (k === 'cut') { UI.cut = !UI.cut; }
+  else if (k === 'cam') { const w = UI.world, ks = Object.keys(w.cams); UI.camIdx = ((UI.camIdx || 0) + 1) % ks.length; const [p, t] = w.cams[ks[UI.camIdx]]; flyTo(p, t, 1.4); toast('視角：' + ks[UI.camIdx]); }
+  else if (k === 'quiz') { openQuiz(); return; }
+  else if (k === 'panel') { document.body.classList.toggle('pn'); b.classList.toggle('on', document.body.classList.contains('pn')); return; }
+  else if (k === 'fs') { const d = document.documentElement; try { if (!document.fullscreenElement) d.requestFullscreen().catch(() => toast('此瀏覽器不允許全螢幕')); else document.exitFullscreen(); } catch (e) { toast('此瀏覽器不允許全螢幕'); } }
+  else if (k === 'hq') { QUALITY = QUALITY === 2 ? 1 : 2; renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY === 2 ? 1.75 : 1.1)); renderer.shadowMap.enabled = QUALITY === 2; Object.values(WORLDS).forEach(w => w.scene && w.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); })); b.textContent = QUALITY === 2 ? '高畫質' : '流暢'; resize(); toast(QUALITY === 2 ? '高畫質：陰影開啟' : '流暢模式：陰影關閉'); }
+  syncTools();
+});
+function terrainVegVis() { Object.values(WORLDS).forEach(w => w.scene && w.id !== 'evo' && w.scene.traverse(o => { if (o.userData.vegetation) o.visible = !UI.contour; })); }
+let toastT; function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1600); }
+
+/* ================= 標籤 ================= */
+const labRoot = $('#labels'), pop = $('#pop');
+function buildLabelEls() { LABELS.forEach(L => { if (L.el) return; const d = document.createElement('button'); d.className = 'lab ' + L.cls; d.innerHTML = '<span></span><i></i>'; d.querySelector('span').textContent = L.text; { const e = enOf(L.text); if (e) { const m = document.createElement('em'); m.textContent = e; d.querySelector('span').appendChild(m); } } d.onclick = e => { e.stopPropagation(); showPop(L, d); }; labRoot.appendChild(d); L.el = d; }); }
+function showPop(L, d) { pop.innerHTML = `<b>${esc(L.text)}${enOf(L.text) ? ` <em class="en">${esc(enOf(L.text))}</em>` : ''}</b><p>${esc(L.desc)}</p>`; const r = d.getBoundingClientRect(); pop.style.left = clamp(r.left + r.width / 2 - 130, 8, innerWidth - 270) + 'px'; pop.style.top = Math.max(8, r.top - 8) + 'px'; pop.classList.add('on'); }
+document.addEventListener('pointerdown', e => { if (!pop.contains(e.target)) pop.classList.remove('on'); });
+const _v = new THREE.Vector3();
+function updLabels() {
+  const st = cur(), wid = UI.world && UI.world.id, W = canvas.clientWidth, H = canvas.clientHeight;
+  for (const L of LABELS) {
+    if (!L.el) continue;
+    let show = UI.labels && L.world === wid && L.steps.includes(st.lab || st.k) && !!L.text && !(UI.cat && L.cat && L.cat !== UI.cat);
+    if (show && wid === 'block' && !UI.cut && L.pos.y < hB(L.pos.x, L.pos.z) - 2) show = false;
+    if (show) { _v.copy(L.pos).project(camera); if (_v.z > 1 || Math.abs(_v.x) > 1.2 || Math.abs(_v.y) > 1.2) show = false; else L.el.style.transform = `translate(${((_v.x + 1) / 2 * W).toFixed(1)}px,${((1 - _v.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`; }
+    if (L.el._s !== show) { L.el.style.display = show ? '' : 'none'; L.el._s = show; }
+  }
+}
+
+/* ================= 主迴圈 ================= */
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+const ro = new ResizeObserver(resize); ro.observe(canvas);
+const clock = new THREE.Clock(); let T = 0;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function loop() {
+  requestAnimationFrame(loop);
+  const rdt = clock.getDelta(), dt = Math.min(rdt, .05); T += dt; G.uTime.value = T;
+  const w = UI.world; if (!w) return;
+  if (fly) { fly.t += Math.min(rdt, .3) / fly.dur; const k = ease(Math.min(1, fly.t)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= 1) { const q = fly.queue; fly = null; if (q && q.length) flyTo(q[0][0], q[0][1], q[0][2], q.slice(1)); } }
+  controls.update();
+  if (!fly && w.contain) w.contain(camera.position, controls.target);
+  if (!fly && w.ground) { // 視角鎖定在地面以上，避免鏡頭穿入地下
+    const t = controls.target, gt = w.ground(t.x, t.z) - 1; if (t.y < gt) t.y = gt;
+    const c = camera.position; let gy = -1e9; for (const [ox, oz] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) gy = Math.max(gy, w.ground(c.x + ox, c.z + oz)); gy += 4; if (c.y < gy) c.y = gy;
+  }
+  if (UI.play && UI.slider) { const S = UI.slider, r = $('#rng'); let v = UI.pV0 + (S.max - S.min) * (performance.now() - UI.pT0) / 1000 / (S.dur || 10); if (v >= S.max) { v = S.max; UI.play = false; const pb = $('#play'); if (pb) pb.textContent = '▶'; } setSlider(v); }
+  if (evoPending !== null && WORLDS.evo.built) { WORLDS.evo.apply(evoPending); evoPending = null; updProfile(); }
+  if (G.fallTex) G.fallTex.offset.y = -T * .8;
+  w.update(dt, T);
+  updLabels();
+  renderer.render(w.scene, camera);
+}
+addEventListener('hashchange', () => { const h = location.hash.slice(1); CH.forEach((ch, i) => ch.steps.forEach((st, j) => { if (st.k === h && (i !== UI.ch || j !== UI.st)) go(i, j); })); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !$('#modal').hidden) return; if (e.key === 'ArrowRight') stepBy(1); else if (e.key === 'ArrowLeft') stepBy(-1); });
+
+/* ================= 啟動 ================= */
+window.__dbg = { WORLDS, UI, camera, controls, renderer };
+G.uDetail.value = makeDetailTex();
+addEventListener('keydown', e => { if (e.key === 'Escape') closeQuiz(); });
+$('#mclose').onclick = closeQuiz; $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeQuiz(); });
+
+{
+  const h = location.hash.slice(1); let c = 0, s = 0, found = false;
+  CH.forEach((ch, i) => ch.steps.forEach((st, j) => { if (st.k === h) { c = i; s = j; found = true; } }));
+  syncTools(); resize();
+  setTimeout(() => {
+    go(c, s); loop();
+  }, 30);
+}
+
+</script>
+</body>
+</html>
